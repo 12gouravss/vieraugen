@@ -11,6 +11,7 @@ fields:
   days_since_delivery: Days since delivery
   hour: Hour requested
   note: Customer message
+text: note
 reference: {key: order_no, label: Original order}
 unusual: {amount: amount, group: category, hour: hour}
 high_value: {field: amount, above: 800}

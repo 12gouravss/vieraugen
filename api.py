@@ -1,78 +1,147 @@
-"""REST API: any automation (n8n, SAP, a Python script, another AI agent) can ask for approval and wait for the answer.
+"""REST API. Any automation can ask for approval and is told the decision.
 
-Start with:  VIERAUGEN_KEY=choose-a-key uvicorn api:app
+Two separate keys are needed, so an automation can never approve its own request:
+  VIERAUGEN_KEY         for automations: submit and read
+  VIERAUGEN_REVIEW_KEY  for review tools: queue and decisions
+Optional: VIERAUGEN_CALLBACKS (allowed addresses, separated by commas), VIERAUGEN_SECRET (signs callbacks), VIERAUGEN_DB, LLM_API_KEY
 """
+import asyncio
 import os
 import secrets
+import threading
+from contextlib import asynccontextmanager
 
-from fastapi import Depends, FastAPI, Header, HTTPException
-from pydantic import BaseModel
+from fastapi import Depends, FastAPI, Header, HTTPException, Query
+from pydantic import BaseModel, Field
 
-from vieraugen.demo_data import Demo
-from vieraugen.service import DecisionError, Service
-from vieraugen.workflows import load_all
+from vieraugen.callbacks import Sender, allowed
+from vieraugen.service import DecisionError
+from vieraugen.setup import build
+from vieraugen.text_agent import TextAgent
+
+
+class Request(BaseModel):
+    item: dict
+    callback_url: str | None = Field(None, max_length=2000)
 
 
 class Decision(BaseModel):
-    reviewer: str
+    reviewer: str = Field(max_length=100)
     approved: bool
     seconds: float
     answer: str | None = None
 
 
-def create_app(service=None, key=None):
-    key = key or os.environ.get("VIERAUGEN_KEY")
-    if not key:
-        raise RuntimeError("Set VIERAUGEN_KEY before starting the API.")
+def create_app(service=None, samples=None, key=None, review_key=None, origins=None, secret=None, sender=None):
+    env = os.environ.get
+    key, review_key = key or env("VIERAUGEN_KEY"), review_key or env("VIERAUGEN_REVIEW_KEY")
+    if not key or not review_key or key == review_key:
+        raise RuntimeError("Set VIERAUGEN_KEY and VIERAUGEN_REVIEW_KEY to two different values.")
+    origins = origins if origins is not None else (env("VIERAUGEN_CALLBACKS") or "").split(",")
+    secret = secret or env("VIERAUGEN_SECRET")
+    if any(o.strip() for o in origins) and not secret:
+        raise RuntimeError("Set VIERAUGEN_SECRET to sign callbacks.")
     if service is None:
-        demo, flows = Demo(), load_all()
-        for w in flows:
-            for _ in range(20):
-                demo.normal(w)
-        service = Service(flows, {w: dict(records=demo.records[w], history=demo.history(w)) for w in flows},
-                          os.environ.get("VIERAUGEN_DB", "vieraugen.sqlite"))
+        service, samples = build(env("VIERAUGEN_DB", "vieraugen.sqlite"), TextAgent.from_settings())
+    sender = sender or Sender(service.store, secret or "", origins)
 
-    def check_key(x_api_key: str = Header(default="")):
-        if not secrets.compare_digest(x_api_key.encode(), key.encode()):
-            raise HTTPException(401, "Wrong or missing API key.")
+    @asynccontextmanager
+    async def life(_):
+        threading.Thread(target=sender.run_forever, daemon=True).start()
+        yield
+        sender.stop.set()
 
-    app = FastAPI(title="VierAugen", dependencies=[Depends(check_key)])
+    def needs(expected):
+        def check(x_api_key: str = Header(default="")):
+            if not secrets.compare_digest(x_api_key.encode(), expected.encode()):
+                raise HTTPException(401, "Wrong or missing API key.")
+        return [Depends(check)]
 
-    @app.get("/workflows")
+    app = FastAPI(title="VierAugen", version="2.0", lifespan=life)
+    automation, reviewer = needs(key), needs(review_key)
+
+    def find(item_id):
+        try:
+            return service.store.get(item_id)
+        except KeyError as e:
+            raise HTTPException(404, "Unknown action.") from e
+
+    def view(row):
+        return {"id": row["id"], "status": row["status"], "may_execute": row["status"] == "approved",
+                "risk": (row["result"] or {}).get("risk"), "findings": [f["message"] for f in (row["result"] or {}).get("findings", [])]}
+
+    @app.get("/health")
+    def health():
+        return {"ok": True}
+
+    @app.get("/workflows", dependencies=automation)
     def workflows():
         return {w: {"name": v.wf["name"], "fields": v.wf["fields"]} for w, v in service.verifiers.items()}
 
-    @app.post("/actions/{workflow}", status_code=202)
-    def submit(workflow: str, item: dict):
-        try:
-            return {"id": service.submit(workflow, item), "status": "waiting"}
-        except DecisionError as e:
-            raise HTTPException(404, str(e)) from e
+    @app.get("/workflows/{workflow}/example", dependencies=automation)
+    def example(workflow: str, mistake: bool = False):
+        """A made-up request for trying things out."""
+        if not samples or workflow not in samples:
+            raise HTTPException(404, "No example for this workflow.")
+        used = service.store.rows("SELECT COUNT(*) c FROM items WHERE workflow=?", workflow)[0]["c"]
+        item = dict(samples[workflow][used % len(samples[workflow])])
+        if mistake:
+            item[{"supplier_payment": "iban", "customer_refund": "customer", "access_request": "employee"}[workflow]] = \
+                "DE00 0000 0000 0000 0000 00" if workflow == "supplier_payment" else "Viktor Neumann"
+        return item
 
-    @app.get("/actions/{item_id}")
-    def status(item_id: str):
-        """The automation may act only when 'may_execute' is true."""
+    @app.post("/actions/{workflow}", status_code=202, dependencies=automation)
+    def submit(workflow: str, r: Request, idempotency_key: str | None = Header(None, max_length=200)):
+        if r.callback_url and not allowed(r.callback_url, origins):
+            raise HTTPException(422, "This callback address is not on the allowed list.")
+        if workflow not in service.verifiers:
+            raise HTTPException(404, "Unknown workflow.")
         try:
-            row = service.store.get(item_id)
-        except KeyError as e:
-            raise HTTPException(404, "Unknown action.") from e
-        return {"id": item_id, "status": row["status"], "may_execute": row["status"] == "approved",
-                "risk": row["result"]["risk"], "findings": [f["message"] for f in row["result"]["findings"]]}
-
-    @app.post("/actions/{item_id}/decision")
-    def decide(item_id: str, d: Decision):
-        try:
-            out = service.decide(item_id, d.reviewer, d.approved, d.seconds, d.answer)
-        except KeyError as e:
-            raise HTTPException(404, "Unknown action.") from e
+            item_id = service.submit(workflow, r.item, callback_url=r.callback_url, request_key=idempotency_key)
         except DecisionError as e:
             raise HTTPException(409, str(e)) from e
-        return {"status": out["status"]}
+        service.read_text(item_id)
+        return view(service.store.get(item_id))
+
+    @app.get("/actions/{item_id}", dependencies=automation)
+    async def status(item_id: str, wait: int = Query(0, ge=0, le=30)):
+        """Act only if may_execute is true. With ?wait=30 the answer is held back until a decision or 30 seconds have passed."""
+        row = find(item_id)
+        for _ in range(wait):
+            if row["status"] in ("approved", "rejected"):
+                break
+            await asyncio.sleep(1)
+            row = find(item_id)
+        return view(row)
+
+    @app.get("/review/queue", dependencies=reviewer)
+    def queue(name: str = Query(max_length=100)):
+        rows = [service.store.get(r["id"]) for r in service.queue(name)]
+        out = []
+        for row in rows:
+            rule = service.rule_for(row["id"], name)
+            q = service.question(row["id"]) if rule == "check_question" else None
+            out.append({**view(row), "workflow": row["workflow"], "item": row["item"], "rule": rule,
+                        "question": q and {"text": q["text"], "choices": q["choices"]}})
+        return out
+
+    @app.post("/review/{item_id}", dependencies=reviewer)
+    def decide(item_id: str, d: Decision):
+        find(item_id)
+        try:
+            return {"status": service.decide(item_id, d.reviewer, d.approved, d.seconds, d.answer)["status"]}
+        except DecisionError as e:
+            raise HTTPException(409, str(e)) from e
+
+    @app.get("/audit", dependencies=reviewer)
+    def audit():
+        return {"unchanged": service.store.audit_ok(),
+                "entries": service.store.rows("SELECT at,item_id,event,detail FROM audit ORDER BY n DESC LIMIT 200")}
 
     return app
 
 
-def __getattr__(name):      # lets 'uvicorn api:app' work without needing a key at import time
+def __getattr__(name):      # lets 'uvicorn api:app' work without needing keys at import time
     if name == "app":
         return create_app()
     raise AttributeError(name)

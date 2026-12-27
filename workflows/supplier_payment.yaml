@@ -10,6 +10,7 @@ fields:
   iban: Bank account
   hour: Hour received
   note: Text on the document
+text: note
 reference: {key: order_no, label: Purchase order}
 unusual: {amount: amount, group: supplier, hour: hour}
 high_value: {field: amount, above: 10000}

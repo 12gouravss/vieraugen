@@ -3,6 +3,7 @@ from dataclasses import dataclass
 from statistics import median
 
 BASELINE = 5
+STEADY = "Steady pace, no warning signs"
 
 
 @dataclass
@@ -49,7 +50,7 @@ def from_behaviour(events):
         minus(45, "Approved a test case with a planted mistake")
     if any(e["answer_wrong"] for e in events[-5:]):
         minus(30, "Wrong answer to a check question")
-    return Reading("alert" if score >= 60 else "tired", max(score, 0), reasons or ["Steady pace, no warning signs"])
+    return Reading("alert" if score >= 60 else "tired", max(score, 0), reasons or [STEADY])
 
 
 def combine(behaviour, other=None):
@@ -61,5 +62,5 @@ def combine(behaviour, other=None):
         return behaviour
     if other[0] >= 0.5:
         return Reading("tired", min(behaviour.score, round(100 * (1 - other[0]))),
-                       [*behaviour.reasons, "The second signal indicates tiredness"])
+                       [*(r for r in behaviour.reasons if r != STEADY), "The second signal indicates tiredness"])
     return behaviour

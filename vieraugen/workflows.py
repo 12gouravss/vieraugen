@@ -53,6 +53,8 @@ def parse(text):
             need(name, f"Check {n}")
     if wf.get("reference"):
         need(wf["reference"].get("key"), "'reference'")
+    if wf.get("text"):
+        need(wf["text"], "'text'")
     if wf.get("high_value"):
         need(wf["high_value"].get("field"), "'high_value'")
     if wf.get("unusual"):

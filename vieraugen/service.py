@@ -13,7 +13,8 @@ from langgraph.types import Command, interrupt
 from .alertness import combine, from_behaviour
 from .policy import required
 from .store import Store
-from .verifier import Verifier, same
+from .text_agent import Unavailable
+from .verifier import Verifier, rate, same
 
 
 class DecisionError(ValueError):
@@ -28,7 +29,8 @@ class State(TypedDict, total=False):
 
 
 class Service:
-    def __init__(self, workflows, data, path=None, clock=time.time, seed=None):
+    def __init__(self, workflows, data, path=None, clock=time.time, seed=None, text_agent=None):
+        self.text_agent = text_agent
         self.clock, self.random = clock, random.Random(seed)
         self.store = Store(path or ":memory:")
         self.verifiers = {}
@@ -81,18 +83,49 @@ class Service:
         return {"configurable": {"thread_id": item_id}}
 
     # public actions
-    def submit(self, workflow, item, is_test=False):
+    def submit(self, workflow, item, is_test=False, callback_url=None, request_key=None):
         if workflow not in self.verifiers:
             raise DecisionError(f"Unknown workflow '{workflow}'.")
         item = {f: item.get(f) for f in self.verifiers[workflow].wf["fields"]}
         item_id, now = uuid.uuid4().hex[:12], self.clock()
-        self.store.run("INSERT INTO items VALUES(?,?,?,?,?,?,?,?)", item_id, workflow, json.dumps(item), None,
-                       "checking", int(is_test), None, now)
+        try:
+            self.store.run("INSERT INTO items VALUES(?,?,?,?,?,?,?,?,?)", item_id, workflow, json.dumps(item), None,
+                           "checking", int(is_test), None, now, request_key)
+        except sqlite3.IntegrityError as e:       # the same request was sent twice, for example after a timeout
+            first = self.store.rows("SELECT id, workflow, item FROM items WHERE request_key=?", request_key)[0]
+            if first["workflow"] != workflow or json.loads(first["item"]) != item:
+                raise DecisionError("This request key was already used for a different request.") from e
+            return first["id"]
+        if callback_url:
+            self.store.run("INSERT INTO callbacks(item_id, url) VALUES(?,?)", item_id, callback_url)
         result = self.graph.invoke({"item_id": item_id}, self._config(item_id))["result"]
         self.store.run("UPDATE items SET result=?, status='waiting' WHERE id=?", json.dumps(result), item_id)
         self.store.log(now, item_id, "submitted", {"workflow": workflow, "risk": result["risk"],
                                                    "findings": [f["message"] for f in result["findings"]]})
         return item_id
+
+    def read_text(self, item_id):
+        """Let the language model read the free text once. It can add a finding, never remove one."""
+        row = self.store.get(item_id)
+        verifier, res = self.verifiers[row["workflow"]], row["result"]
+        field = verifier.wf.get("text")
+        if not self.text_agent or not field or not row["item"].get(field) or "text_check" in res \
+                or row["is_test"] or row["status"] not in ("waiting", "waiting_second"):
+            return res
+        earlier = [json.loads(r["item"]) for r in self.store.rows(
+            "SELECT item FROM items WHERE workflow=? AND id!=? AND is_test=0 ORDER BY created DESC LIMIT 5", row["workflow"], item_id)]
+        try:
+            found = self.text_agent.check(verifier.wf, row["item"], verifier.record_for(row["item"]), earlier[::-1])
+        except Unavailable as e:
+            found = dict(concern="unavailable", reason=str(e))
+        if found["concern"] in ("ask", "stop"):
+            note = found["reason"] + (f" ({found['rule']})" if found["rule"] else "")
+            res = rate([*res["findings"], dict(severity="high" if found["concern"] == "stop" else "medium", field=field,
+                                              message=note, source="language model")], res["valuable"])
+        res["text_check"] = found
+        self.store.run("UPDATE items SET result=? WHERE id=?", json.dumps(res), item_id)
+        self.store.log(self.clock(), item_id, "text read", {k: found.get(k) for k in ("concern", "reason", "rule")})
+        return res
 
     def alertness(self, reviewer, signal=None):
         return combine(from_behaviour(self.store.rows(
@@ -141,16 +174,24 @@ class Service:
                     rule = "second_person"
             missed = bool(row["is_test"] and approved)
             now = self.clock()
+            if not self.store.run("UPDATE items SET status='deciding' WHERE id=? AND status=?", item_id, row["status"]):
+                raise DecisionError("This item was decided by someone else a moment ago.")
             if row["is_test"]:      # test cases end here and can never be executed
                 status = "test_missed" if approved else "test_caught"
             else:
-                out = self.graph.invoke(Command(resume={"approved": approved, "rule": rule}), self._config(item_id))
+                try:
+                    out = self.graph.invoke(Command(resume={"approved": approved, "rule": rule}), self._config(item_id))
+                except Exception:
+                    self.store.run("UPDATE items SET status=? WHERE id=?", row["status"], item_id)
+                    raise
                 status = out["status"]
             self.store.run("UPDATE items SET status=?, first_reviewer=COALESCE(first_reviewer,?) WHERE id=?",
                            status, reviewer, item_id)
             self.store.run("INSERT INTO decisions(item_id,reviewer,approved,seconds,state,rule,test_missed,"
                            "answer_wrong,at) VALUES(?,?,?,?,?,?,?,?,?)", item_id, reviewer, int(approved),
                            max(0.0, float(seconds)), reading.state, rule, int(missed), int(wrong), now)
+            if status in ("approved", "rejected"):
+                self.store.run("UPDATE callbacks SET done=0, next=0 WHERE item_id=? AND done=-1", item_id)
             self.store.log(now, item_id, "approved" if approved else "rejected",
                            {"reviewer": reviewer, "alertness": reading.state, "rule": rule, "status": status})
             return {"status": status, "rule": rule, "answer_wrong": wrong, "is_test": bool(row["is_test"])}

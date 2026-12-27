@@ -2,3 +2,7 @@ __pycache__/
 *.sqlite*
 .pytest_cache/
 .env
+.streamlit/secrets.toml
+*.set
+*.fdt
+*.npz

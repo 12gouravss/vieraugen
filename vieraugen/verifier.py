@@ -31,6 +31,11 @@ def number(value):
     return out if np.isfinite(out) else None
 
 
+def rate(findings, valuable):
+    score = sum(60 if f["severity"] == "high" else 30 for f in findings) + (50 if valuable else 0)
+    return dict(findings=findings, score=min(100, score), valuable=valuable, risk="high" if score >= 50 else "low")
+
+
 class UnusualModel:
     """Isolation forest on how an amount and its time differ from the group's own history."""
 
@@ -84,10 +89,7 @@ class Verifier:
             group = item[self.wf["unusual"]["group"]]
             findings.append(dict(severity="medium", field=self.wf["unusual"]["amount"],
                                  message=f"Amount or time is unusual for {group}"))
-        points = sum(60 if f["severity"] == "high" else 30 for f in findings)
-        valuable = self._valuable(item)
-        return dict(findings=findings, score=min(100, points + (50 if valuable else 0)), valuable=valuable,
-                    risk="high" if points + (50 if valuable else 0) >= 50 else "low")
+        return rate(findings, self._valuable(item))
 
     def _valuable(self, item):
         rule = self.wf.get("high_value")

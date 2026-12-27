@@ -130,6 +130,8 @@ class Demo:
         kinds = self.r.sample(self.KINDS[workflow], min(bad_n, len(self.KINDS[workflow])))
         while len(kinds) < bad_n:
             kinds.append(self.r.choice(self.KINDS[workflow]))
+        if kinds and "story" not in kinds:      # always include one problem that only the text reveals
+            kinds[0] = "story"
         self.last.pop(workflow, None)
         first = (self.normal(workflow), None)
         rest = [(self.normal(workflow), None) for _ in range(size - bad_n - tests - 1)]

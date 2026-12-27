@@ -6,7 +6,9 @@ import threading
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS items(id TEXT PRIMARY KEY, workflow TEXT, item TEXT, result TEXT, status TEXT,
-  is_test INTEGER, first_reviewer TEXT, created REAL);
+  is_test INTEGER, first_reviewer TEXT, created REAL, request_key TEXT UNIQUE);
+CREATE TABLE IF NOT EXISTS callbacks(item_id TEXT PRIMARY KEY, url TEXT, tries INTEGER DEFAULT 0,
+  done INTEGER DEFAULT -1, next REAL DEFAULT 0);
 CREATE TABLE IF NOT EXISTS decisions(n INTEGER PRIMARY KEY AUTOINCREMENT, item_id TEXT, reviewer TEXT,
   approved INTEGER, seconds REAL, state TEXT, rule TEXT, test_missed INTEGER, answer_wrong INTEGER, at REAL);
 CREATE TABLE IF NOT EXISTS audit(n INTEGER PRIMARY KEY AUTOINCREMENT, at REAL, item_id TEXT, event TEXT,
@@ -20,7 +22,7 @@ def digest(*parts):
 
 class Store:
     def __init__(self, path=":memory:"):
-        self.db = sqlite3.connect(path, check_same_thread=False)
+        self.db = sqlite3.connect(path, check_same_thread=False, timeout=20)
         self.db.row_factory = sqlite3.Row
         self.db.executescript(SCHEMA)
         self.lock = threading.RLock()
@@ -42,6 +44,7 @@ class Store:
 
     def log(self, at, item_id, event, detail):
         with self.lock, self.db:
+            self.db.execute("BEGIN IMMEDIATE")      # the API and the app may write at the same time
             last = self.db.execute("SELECT hash FROM audit ORDER BY n DESC LIMIT 1").fetchone()
             previous = last["hash"] if last else ""
             text = json.dumps(detail, sort_keys=True)

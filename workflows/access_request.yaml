@@ -11,6 +11,7 @@ fields:
   level: Access level
   days: Days of access
   note: Reason given
+text: note
 reference: {key: employee_id, label: Staff record}
 high_value: {field: level, equals: admin}
 checks:
