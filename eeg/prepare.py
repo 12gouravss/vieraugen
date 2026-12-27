@@ -1,6 +1,6 @@
 """Turn the driving recordings into labelled examples.
 
-Usage: python eeg/prepare.py FOLDER_WITH_SET_FILES examples.npz
+Usage: python eeg/prepare.py FOLDER examples.npz     (FOLDER holds the .set.zip files as downloaded, or unpacked .set and .fdt files)
 
 Label (as is common for this dataset): the reaction time to a lane drift shows how alert the driver was.
 'Alert time' is the 5th percentile of a session's valid reaction times. An example is
@@ -8,7 +8,10 @@ Label (as is common for this dataset): the reaction time to a lane drift shows h
   tired if both are above 2.5 x alert time. Everything between is left out.
 Input is only the three seconds BEFORE each drift, so the model never sees the reaction itself.
 """
+import shutil
 import sys
+import tempfile
+import zipfile
 from pathlib import Path
 
 import mne
@@ -26,9 +29,12 @@ def band_power(x, rate=RATE):
 
 
 def session(path):
-    raw = mne.io.read_raw_eeglab(path, preload=True, verbose="ERROR")
-    raw.set_eeg_reference("average", verbose="ERROR")
-    data = resample_poly(raw.get_data() * 1e6, 1, int(raw.info["sfreq"]) // RATE, axis=1).astype("float32")
+    raw = mne.io.read_raw_eeglab(path, preload=False, verbose="ERROR")
+    # one channel at a time, so a two-hour recording fits into little memory
+    step = int(raw.info["sfreq"]) // RATE
+    wave = np.memmap(path.with_suffix(".fdt"), "<f4", "r", shape=(len(raw.ch_names), raw.n_times), order="F")
+    data = np.stack([resample_poly(np.asarray(c, dtype="float64"), 1, step).astype("float32") for c in wave])
+    data -= data.mean(0)                                    # average reference
     kinds = [a["description"] for a in raw.annotations]
     times = np.array([a["onset"] for a in raw.annotations])
     onset, reaction = [], []
@@ -52,12 +58,24 @@ def session(path):
                 y=label[keep], t=onset[keep].astype("float32"), channels=raw.ch_names)
 
 
+def sessions(folder):
+    for path in sorted(folder.glob("*.set")):
+        yield path.stem, session(path)
+    for packed in sorted(folder.glob("*.set.zip")):
+        with tempfile.TemporaryDirectory() as tmp, zipfile.ZipFile(packed) as z:
+            for name in z.namelist():
+                if name.endswith((".set", ".fdt")):
+                    with z.open(name) as a, open(Path(tmp) / Path(name).name, "wb") as b:
+                        shutil.copyfileobj(a, b)
+            path = next(Path(tmp).glob("*.set"))
+            yield path.stem, session(path)
+
+
 if __name__ == "__main__":
     parts, names = [], []
-    for path in sorted(Path(sys.argv[1]).glob("*.set")):
-        s = session(path)
-        print(f"{path.stem:16} alert {np.sum(s['y'] == 0):4}  tired {np.sum(s['y'] == 1):4}")
+    for name, s in sessions(Path(sys.argv[1])):
+        print(f"{name:16} alert {np.sum(s['y'] == 0):4}  tired {np.sum(s['y'] == 1):4}", flush=True)
         parts.append(s)
-        names += [path.stem] * len(s["y"])
-    np.savez_compressed(sys.argv[2], **{k: np.concatenate([p[k] for p in parts]) for k in ("raw", "power", "y", "t")},
+        names += [name] * len(s["y"])
+    np.savez_compressed(sys.argv[2], **{k: np.concatenate([p[k] for p in parts if len(p["y"])]) for k in ("raw", "power", "y", "t")},
                         session=np.array(names), channels=np.array(parts[0]["channels"]))
