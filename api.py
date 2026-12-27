@@ -3,7 +3,8 @@
 Two separate keys are needed, so an automation can never approve its own request:
   VIERAUGEN_KEY         for automations: submit and read
   VIERAUGEN_REVIEW_KEY  for review tools: queue and decisions
-Optional: VIERAUGEN_CALLBACKS (allowed addresses, separated by commas), VIERAUGEN_SECRET (signs callbacks), VIERAUGEN_DB, LLM_API_KEY
+Optional: VIERAUGEN_CALLBACKS (allowed addresses, separated by commas), VIERAUGEN_SECRET (signs callbacks), VIERAUGEN_DB,
+          VIERAUGEN_HOME (folder with your own workflows and data), LLM_API_KEY, LLM_BASE_URL, LLM_MODEL
 """
 import asyncio
 import os
@@ -16,8 +17,7 @@ from pydantic import BaseModel, Field
 
 from vieraugen.callbacks import Sender, allowed
 from vieraugen.service import DecisionError
-from vieraugen.setup import build
-from vieraugen.text_agent import TextAgent
+from vieraugen.setup import open_service
 
 
 class Request(BaseModel):
@@ -42,7 +42,7 @@ def create_app(service=None, samples=None, key=None, review_key=None, origins=No
     if any(o.strip() for o in origins) and not secret:
         raise RuntimeError("Set VIERAUGEN_SECRET to sign callbacks.")
     if service is None:
-        service, samples = build(env("VIERAUGEN_DB", "vieraugen.sqlite"), TextAgent.from_settings())
+        service, samples = open_service(env("VIERAUGEN_DB", "vieraugen.sqlite"))
     sender = sender or Sender(service.store, secret or "", origins)
 
     @asynccontextmanager
@@ -132,6 +132,14 @@ def create_app(service=None, samples=None, key=None, review_key=None, origins=No
             return {"status": service.decide(item_id, d.reviewer, d.approved, d.seconds, d.answer)["status"]}
         except DecisionError as e:
             raise HTTPException(409, str(e)) from e
+
+    @app.post("/review/attention-test/{workflow}", status_code=202, dependencies=reviewer)
+    def attention_test(workflow: str, item: dict):
+        """Put a wrong request into the queue on purpose. It can never be executed and shows whether reviewers still look closely."""
+        try:
+            return {"id": service.submit(workflow, item, is_test=True)}
+        except DecisionError as e:
+            raise HTTPException(404, str(e)) from e
 
     @app.get("/audit", dependencies=reviewer)
     def audit():

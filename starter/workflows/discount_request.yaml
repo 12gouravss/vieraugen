@@ -1,0 +1,23 @@
+# One file per kind of action. Copy this file to add another one.
+id: discount_request                 # small letters, digits and _
+name: Discount request
+department: Sales
+action: "Give {customer} {discount} percent discount"
+
+fields:                              # what the automation has to send
+  request_no: Request number
+  customer_id: Customer number
+  customer: Customer
+  discount: Discount in percent
+  reason: Reason
+
+text: reason                         # free text for the language model (optional)
+reference: {key: customer_id, label: Customer record}   # which row in records/discount_request.csv belongs to it
+high_value: {field: discount, above: 25}                # always high risk
+
+checks:
+  - {type: exists, severity: high, message: "Customer {customer_id} is unknown"}
+  - {type: equals, field: customer, severity: high, message: "The name does not match the customer number"}
+  - {type: max_over, field: discount, tolerance_pct: 0, severity: high, message: "Discount is above the limit agreed with this customer"}
+  - {type: unique, fields: [request_no], severity: high, message: "This request was already sent"}
+  - {type: hidden_instruction, field: reason, severity: high, message: "The reason tries to give the AI instructions"}

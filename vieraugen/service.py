@@ -14,7 +14,7 @@ from .alertness import combine, from_behaviour
 from .policy import required
 from .store import Store
 from .text_agent import Unavailable
-from .verifier import Verifier, rate, same
+from .verifier import Verifier, number, rate, same
 
 
 class DecisionError(ValueError):
@@ -142,13 +142,27 @@ class Service:
         row = self.store.get(item_id)
         wf = self.verifiers[row["workflow"]].wf
         rnd = random.Random(item_id)
-        options = [f for f in wf["fields"] if row["item"][f] not in (None, "") and len(str(row["item"][f])) <= 34]
-        field = rnd.choice(options)
-        right = str(row["item"][field])
-        others = {str(json.loads(r["item"]).get(field)) for r in self.store.rows(
-            "SELECT item FROM items WHERE workflow=? ORDER BY id", row["workflow"])}
-        others = sorted(o for o in others if o not in ("None", "") and not same(o, right))
-        choices = rnd.sample(others, min(3, len(others))) + [right]
+        fields = [f for f in wf["fields"] if row["item"][f] not in (None, "") and len(str(row["item"][f])) <= 34]
+        rnd.shuffle(fields)
+        items = [json.loads(r["item"]) for r in self.store.rows("SELECT item FROM items WHERE workflow=? ORDER BY id", row["workflow"])]
+        records = list(getattr(self.verifiers[row["workflow"]].records, "rows", {}).values())[:200]
+        best = None
+        for field in fields:        # use the first field with enough believable wrong answers
+            right = str(row["item"][field])
+            others = {str(x.get(field)) for x in items + records if x.get(field) not in (None, "")}
+            n = number(right)
+            if len(others) < 4 and n is not None:
+                others |= {str(type(row["item"][field])(v)) if isinstance(row["item"][field], (int, float)) else f"{v:g}"
+                           for v in (n + 1, n + 5, n * 2 + 3)}
+            others = sorted(o for o in others if not same(o, right))
+            if best is None or len(others) > len(best[2]):
+                best = (field, right, others)
+            if len(others) >= 3:
+                break
+        if best is None:
+            best = (wf["reference"]["key"] if wf.get("reference") else next(iter(wf["fields"])), "empty", [])
+        field, right, others = best
+        choices = rnd.sample(others, min(3, len(others))) + [right] + (["None of these"] if len(others) < 3 else [])
         rnd.shuffle(choices)
         return {"text": f"What does this item say for '{wf['fields'][field]}'?", "choices": choices, "right": right}
 

@@ -12,7 +12,7 @@ import time
 
 import httpx
 
-from .policies import PolicySearch
+from .policies import FOLDER, PolicySearch
 from .verifier import clean
 
 SYSTEM = """You check requests before a person approves them. Written checks already compared numbers, names and accounts.
@@ -45,15 +45,17 @@ class Unavailable(Exception):
 
 class TextAgent:
     def __init__(self, key, base_url="https://api.groq.com/openai/v1", model="openai/gpt-oss-120b", client=None, max_steps=4,
-                 daily_limit=300):
+                 daily_limit=300, policies=FOLDER):
         self.model, self.max_steps, self.daily_limit = model, max_steps, daily_limit
-        self.http = client or httpx.Client(timeout=30)
+        self.policies = policies
+        local = "localhost" in base_url or "127.0.0.1" in base_url       # a model on your own computer may be slow
+        self.http = client or httpx.Client(timeout=300 if local else 30)
         self.url, self.headers = base_url.rstrip("/") + "/chat/completions", {"Authorization": f"Bearer {key}"}
         self.day, self.calls, self.tokens = None, 0, 0
 
     @classmethod
     def from_settings(cls, get=os.environ.get, **kw):
-        key = get("LLM_API_KEY")
+        key = get("LLM_API_KEY") or ("not-needed" if get("LLM_BASE_URL") else None)     # local models need no key
         if not key:
             return None
         extra = {k: get(name) for k, name in (("base_url", "LLM_BASE_URL"), ("model", "LLM_MODEL")) if get(name)}
@@ -94,7 +96,7 @@ class TextAgent:
     def check(self, workflow, item, record=None, earlier=()):
         """Returns concern, reason, quote, rule and the steps taken. Raises Unavailable if there is no usable answer."""
         text = clean(item[workflow["text"]])[:2000]
-        search = PolicySearch(workflow["id"])
+        search = PolicySearch(workflow["id"], self.policies)
         rules = search.search(f"{text}")
         action = clean(workflow["action"].format(**item))[:300]
         shown = {k: clean(v)[:2000] for k, v in item.items()}

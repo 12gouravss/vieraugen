@@ -1,4 +1,5 @@
 """Workflows are described in YAML, so a new automation needs no new Python code."""
+import re
 from pathlib import Path
 
 import yaml
@@ -69,6 +70,16 @@ def parse(text):
     return wf
 
 
-def load_all():
-    found = [parse(p.read_text(encoding="utf-8")) for p in sorted((ROOT / "workflows").glob("*.yaml"))]
-    return {wf["id"]: wf for wf in found}
+def load_all(folder=ROOT):
+    found = {}
+    for path in sorted((Path(folder) / "workflows").glob("*.y*ml")):
+        try:
+            wf = parse(path.read_text(encoding="utf-8"))
+        except WorkflowError as e:
+            raise WorkflowError(f"{path.name}: {e}") from e
+        if not re.fullmatch(r"[a-z0-9_]+", str(wf["id"])):
+            raise WorkflowError(f"{path.name}: 'id' may only contain small letters, digits and _.")
+        if wf["id"] in found:
+            raise WorkflowError(f"{path.name}: the id '{wf['id']}' is used twice.")
+        found[wf["id"]] = wf
+    return found

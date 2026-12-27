@@ -6,3 +6,5 @@ __pycache__/
 *.set
 *.fdt
 *.npz
+build/
+*.egg-info/

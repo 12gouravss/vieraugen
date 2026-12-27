@@ -1,0 +1,18 @@
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "vieraugen-client"
+version = "0.1.0"
+description = "Ask people for approval before an AI agent or automation acts"
+readme = "README.md"
+requires-python = ">=3.10"
+license = "MIT"
+dependencies = ["httpx>=0.25"]
+
+[project.urls]
+Homepage = "https://github.com/12gouravss/vieraugen"
+
+[tool.setuptools]
+packages = ["vieraugen_client"]

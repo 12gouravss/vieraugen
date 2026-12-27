@@ -17,8 +17,8 @@ def words(text):
     return [re.sub(r"(ing|ed|es|s)$", "", w) for w in re.findall(r"[a-zäöüß0-9]+", text.lower()) if w not in STOP]
 
 
-def read(workflow):
-    path = FOLDER / f"{workflow}.md"
+def read(workflow, folder=FOLDER):
+    path = Path(folder) / f"{workflow}.md"
     if not re.fullmatch(r"[a-z0-9_]+", workflow) or not path.exists():
         return []
     parts = re.findall(r"^## (\S+) (.+)\n([^#]+)", path.read_text(encoding="utf-8"), re.M)
@@ -26,8 +26,8 @@ def read(workflow):
 
 
 class PolicySearch:
-    def __init__(self, workflow):
-        self.docs = read(workflow)
+    def __init__(self, workflow, folder=FOLDER):
+        self.docs = read(workflow, folder)
         if not self.docs:
             return
         full = [f"{d['title']}. {d['text']}" for d in self.docs]
