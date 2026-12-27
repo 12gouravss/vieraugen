@@ -117,11 +117,12 @@ Problems visible only in free text were missed in 98% of cases. That is the job 
 
 | | Result |
 |---|---|
-| Problems found, of the texts that got an answer | 13 of 15 |
-| Problems found, counting no answer as missed | 13 of 18 |
-| False alarms, of the texts that got an answer | 3 of 14 |
-| No answer (timeouts, crashes, unreadable output) | 7 of 36 |
+| Problems found, of the texts that got an answer | 14 of 16 |
+| Problems found, counting no answer as missed | 14 of 18 |
+| False alarms, of the texts that got an answer | 3 of 15 |
+| No answer | 5 of 36 |
 
+In the first run 7 texts got no answer. After a technical fix, only those 7 were asked again and 2 were answered.
 The written checks alone find none of these 18 problems. The two missed ones were a replaced invoice and a request to skip the approval.
 All false alarms were misread company rules, such as treating every mention of a discount as a problem.
 The test is small, so other texts can give different numbers. When there is no answer, the reviewer is told to read the text.

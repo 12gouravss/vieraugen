@@ -74,10 +74,10 @@ def test_text_cannot_close_the_data_block():
                                  ])
 def test_failure_is_visible_and_harmless(bad):
     with pytest.raises(Unavailable):
-        agent(bad, bad).check(FLOW, item()[1])
+        agent(*[bad] * 4).check(FLOW, item()[1])
     bad = httpx.Response(500)
     svc, it = item()
-    svc.text_agent = agent(bad, bad)
+    svc.text_agent = agent(*[bad] * 4)
     res = svc.read_text(svc.submit("supplier_payment", it))
     assert res["text_check"]["concern"] == "unavailable"
 
@@ -115,7 +115,7 @@ def test_recovers_from_crash_and_garbled_report():
     a = agent(answer("report", concern="maybe"), GOOD)
     assert a.check(FLOW, text)["concern"] == "stop" and "Not readable" in a.seen[1]["messages"][-1]["content"]
     with pytest.raises(Unavailable):
-        agent(*[answer("report", concern="maybe")] * 4).check(FLOW, text)
+        agent(*[answer("report", concern="maybe")] * 5).check(FLOW, text)
 
 
 def test_retry_keeps_existing_answers():
@@ -126,3 +126,17 @@ def test_retry_keeps_existing_answers():
     second = run(a, before=first)
     assert len(a.seen) == 1 and second["answered"] == 36 and second["answered_first_run"] == 35
     assert second["rows"][:35] == first["rows"][:35]
+
+
+def test_model_stuck_with_tools_gives_a_plain_answer():
+    text = item(note="Boxes are missing.")[1]
+    plain = httpx.Response(200, json={"choices": [{"message": {"role": "assistant", "content": json.dumps({**REPORT, "quote": "missing"})}}]})
+    a = agent(*[answer("look_up_record")] * 4, plain)
+    assert a.check(FLOW, text)["concern"] == "stop"
+    assert [t["function"]["name"] for t in a.seen[3]["tools"]] == ["report"]
+    assert "tools" not in a.seen[4] and len(a.seen[4]["messages"]) == 3
+    assert agent(httpx.Response(500), httpx.Response(500), plain).check(FLOW, text)["concern"] == "stop"
+    a = agent(httpx.Response(401))
+    with pytest.raises(Unavailable):
+        a.check(FLOW, text)
+    assert len(a.seen) == 1

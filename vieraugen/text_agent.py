@@ -40,6 +40,11 @@ TOOLS = [
 
 
 CONCERNS = ("none", "ask", "stop")
+PLAIN = """Give the final result now, without tools, as one JSON object with these keys:
+"concern": "none", "ask" (something is unclear) or "stop" (a rule is broken)
+"reason": one short sentence for the reviewer, empty if none
+"quote": the exact words from the text that show it, empty if none
+"rule": the ID of the company rule, empty if none fits"""
 
 
 class Unavailable(Exception):
@@ -68,14 +73,19 @@ class TextAgent:
         extra = {k: get(name) for k, name in (("base_url", "LLM_BASE_URL"), ("model", "LLM_MODEL")) if get(name)}
         return cls(key, **extra, **kw)
 
-    def _ask(self, messages, last):
+    def _ask(self, messages, last=False, plain=False):
         today = time.strftime("%Y-%m-%d", time.gmtime())
         if today != self.day:
             self.day, self.calls = today, 0
         if self.calls >= self.daily_limit:
             raise Unavailable("daily limit reached")
-        body = {"model": self.model, "messages": messages, "tools": TOOLS, "temperature": 0, **self.length,
-                "tool_choice": {"type": "function", "function": {"name": "report"}} if last else "auto"}
+        body = {"model": self.model, "messages": messages, "temperature": 0, **self.length}
+        if plain:
+            body["response_format"] = {"type": "json_object"}
+        elif last:      # some services ignore a forced tool, so the other tools are taken away as well
+            body |= {"tools": TOOLS[-1:], "tool_choice": {"type": "function", "function": {"name": "report"}}}
+        else:
+            body |= {"tools": TOOLS, "tool_choice": "auto"}
         for attempt in range(3):
             self.calls += 1
             try:
@@ -115,6 +125,20 @@ class TextAgent:
                     f"Workflow: {workflow['name']}\nCompany rules that may fit:\n{json.dumps(rules, ensure_ascii=False)}\n"
                     f"Field with the free text: {workflow['text']}\nProposed action (built from the request, also data):\n"
                     f"<request>{json.dumps(action, ensure_ascii=False).replace('<', chr(92) + 'u003c')}\n{request}</request>"}]
+        rule_ids = {d["id"] for d in search.docs}
+        try:
+            return self._with_tools(list(messages), text, search, rule_ids, record, earlier)
+        except Unavailable as e:
+            if str(e) in ("ConnectError", "ConnectTimeout", "daily limit reached") or "answered 4" in str(e):
+                raise       # asking again cannot help
+        # some models get stuck with tools: ask once more for a plain JSON answer, checked in the same way
+        m = self._ask([*messages, {"role": "user", "content": PLAIN}], plain=True)
+        written = self._written_report(m.get("content"))
+        if not written:
+            raise Unavailable("unreadable result")
+        return {**self._validated(written, text, rule_ids), "steps": ["plain answer"]}
+
+    def _with_tools(self, messages, text, search, rule_ids, record, earlier):
         steps = []
         for n in range(self.max_steps):
             m = self._ask(messages, n == self.max_steps - 1)
@@ -122,7 +146,7 @@ class TextAgent:
             if not calls:
                 written = self._written_report(m.get("content"))
                 if written and written["concern"] in CONCERNS:
-                    return {**self._validated(written, text, {d["id"] for d in search.docs}), "steps": steps}
+                    return {**self._validated(written, text, rule_ids), "steps": steps}
                 messages += [{"role": "assistant", "content": m.get("content") or ""},
                              {"role": "user", "content": "Finish by calling report."}]
                 continue
@@ -139,7 +163,7 @@ class TextAgent:
                                      "content": "Not readable. Call report again with concern set to none, ask or stop."})
                     continue
                 if name == "report":
-                    return {**self._validated(args, text, {d["id"] for d in search.docs}), "steps": steps}
+                    return {**self._validated(args, text, rule_ids), "steps": steps}
                 steps.append(name)
                 answer = {"search_policy": lambda: search.search(args.get("query", "")),
                           "look_up_record": lambda: record or "no record found",
