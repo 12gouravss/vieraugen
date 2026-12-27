@@ -24,8 +24,8 @@ The name comes from the *Vier-Augen-Prinzip*, the German rule that two people ch
 
 6. **The automation gets a signed callback**, and everything is logged in an audit trail where later changes are detectable.
 
-Three automations are included: supplier payments (finance), customer refunds (customer service) and system access (IT).
-A new one is a short YAML file in `workflows/`, with no Python needed.
+The demo includes supplier payments (finance), customer refunds (customer service) and system access (IT).
+Your own automation is a short YAML file, with no Python needed.
 
 ## Safety decisions
 
@@ -35,18 +35,74 @@ A new one is a short YAML file in `workflows/`, with no Python needed.
 - Repeated requests with the same `Idempotency-Key` create one approval.
 - A poor or missing tiredness signal never relaxes the rules.
 
-## Run it
+## Use it in your own project
 
-Demo app: `pip install -r requirements.txt`, then `streamlit run app.py`
+You need three small things: a workflow, your trusted records and a key.
 
-API, app and n8n together: put `VIERAUGEN_KEY`, `VIERAUGEN_REVIEW_KEY` and `VIERAUGEN_SECRET` (three different long random values) in `.env`, then `docker compose up`.
-The API documentation is at `localhost:8000/docs`.
+**1. Create your folder and change the files**
 
-For n8n, import `connect/n8n_workflow.json`, add a *Header Auth* credential with the name `x-api-key` and your automation key, and set the address in the *Settings* step (`http://api:8000` with Docker).
+```bash
+git clone https://github.com/12gouravss/vieraugen && cd vieraugen
+pip install -r requirements.txt -r requirements-api.txt
+python -m vieraugen new my_company
+python -m vieraugen check my_company      # explains every mistake in your files
+```
 
-The language model is optional. Any OpenAI-compatible service works: `LLM_API_KEY`, `LLM_BASE_URL` (default Groq) and `LLM_MODEL` (default `openai/gpt-oss-120b`).
+| File | What it is |
+|---|---|
+| `workflows/NAME.yaml` | What can be approved and what to check |
+| `records/ID.csv` | Your trusted records. A new export can replace the file while VierAugen is running |
+| `history/ID.csv` | Past amounts, at least 50 rows. Optional, finds unusual amounts |
+| `policies/ID.md` | Your rules for the language model. Optional |
 
-Tests: `pip install -r requirements-dev.txt`, then `pytest`
+Available checks: `exists`, `equals`, `max_over`, `limit`, `allowed`, `unique`, `hidden_instruction`
+
+**2. Start the API and the review desk**
+
+```bash
+export VIERAUGEN_HOME=my_company VIERAUGEN_DB=approvals.sqlite
+export VIERAUGEN_KEY=long-random-value-1 VIERAUGEN_REVIEW_KEY=long-random-value-2
+uvicorn api:app --port 8000 &
+streamlit run app.py
+```
+
+**3. Protect any function**
+
+```bash
+pip install "git+https://github.com/12gouravss/vieraugen"      # small client, only needs httpx
+```
+
+```python
+from vieraugen_client import VierAugen
+
+va = VierAugen("http://localhost:8000", "long-random-value-1")
+
+@va.requires_approval("discount_request")
+def give_discount(request_no, customer_id, customer, discount, reason):
+    ...     # runs only after people have approved, with exactly the values they saw
+```
+
+The function can be a tool of any AI agent, such as LangChain, CrewAI or your own. If people reject it or nobody decides in time, it raises `NotApproved` and does nothing. `examples/agent_tool.py` is a complete example.
+
+**Other ways to connect**
+
+| From | How |
+|---|---|
+| n8n | Import `connect/n8n_workflow.json`, add a *Header Auth* credential (`x-api-key` and your automation key) and set the address in the *Settings* step |
+| Claude and other MCP apps | Start `mcp_server.py` with `VIERAUGEN_URL` and `VIERAUGEN_KEY` |
+| Anything else | `POST /actions/{workflow}`, then `GET /actions/{id}?wait=30`. Documentation at `/docs` |
+
+**Language model (optional).** Free on your own computer with [Ollama](https://ollama.com), so no text leaves it:
+
+```bash
+export LLM_BASE_URL=http://localhost:11434/v1 LLM_MODEL=qwen2.5:14b
+```
+
+Or any OpenAI-compatible service with `LLM_API_KEY`, `LLM_BASE_URL` (default Groq) and `LLM_MODEL` (default `openai/gpt-oss-120b`).
+
+**Demo and Docker.** `streamlit run app.py` without settings starts the made-up demo company. `docker compose up` starts the API, the app and n8n together. It needs a `.env` file with `VIERAUGEN_KEY`, `VIERAUGEN_REVIEW_KEY` and `VIERAUGEN_SECRET`.
+
+Questions or ideas? Please open an issue. Tests: `pip install -r requirements-dev.txt`, then `pytest`
 
 ## Results so far
 
@@ -56,17 +112,19 @@ Problems visible only in free text were missed in 98% of cases. That is the job 
 
 **Language model:** not measured yet. The test set is ready: 36 hand-written texts, half of them with a hidden problem (`experiments/text_check.py`).
 
-**EEG tiredness model**, tested on a person it had never seen (4 people, 7 sessions, 1,244 examples):
+**EEG tiredness model**, always tested on a person it had never seen (15 people, 25 sessions, 5,248 examples):
 
-| Model | Balanced accuracy | Correct for the driver who stayed alert |
-|---|---|---|
-| EEG, linear model, 90 s average | 76% | 100% |
-| Only a clock | 74% | 39% |
-| EEG, boosted trees, 90 s average | 66% | 100% |
-| EEG, neural network (EEGNet), 3 s | 50% | 93% |
+| Model, 90 s average | Balanced accuracy | 95% interval | AUC |
+|---|---|---|---|
+| Boosted trees | 79% | 74–85% | 0.88 |
+| Linear model | 78% | 72–83% | 0.87 |
+| Neural network (EEGNet) | 76% | 69–83% | 0.89 |
+| Input chosen automatically in a nested test | 76% | 68–83% | 0.87 |
+| Only a clock, no average | 37% | 28–45% | 0.32 |
 
-The EEG model is hardly better than a clock overall, but it does not call alert people tired just because time has passed.
-The average covers three people, because the fourth was never tired. With so few people these numbers are uncertain.
+50% is guessing. The accuracy is the mean over the 14 people who had both alert and tired moments. It ranges widely between people.
+A first test with four people gave 76% and suggested that a clock is almost as good. More people showed that this was wrong.
+The settings of the trees, the linear model and the clock were fixed in that first test and not changed afterwards.
 
 **Simulation of review rules.** How often tired people miss mistakes is assumed, not measured:
 
@@ -78,7 +136,7 @@ The average covers three people, because the fourth was never tired. With so few
 | VierAugen, perfect detection | 7.8% | 1.03 |
 | Two approvals for everything | 2.7% | 1.92 |
 
-Below about 80% accuracy, the simple high-risk rule is better. The EEG model does not reach that yet.
+Below about 80% accuracy, the simple high-risk rule is better. The EEG model is close to that, at 79%.
 
 **n8n:** tested with n8n 2.50. A rejected payment stopped. An approved one continued only after the second person.
 
@@ -92,7 +150,7 @@ Below about 80% accuracy, the simple high-risk rule is better. The EEG model doe
 
 ## Next steps
 
-- Measure the language model, and train the EEG model on all 27 people in the dataset
+- Measure the language model with a real service
 - Study with volunteers to replace the assumed numbers
 
 ## Data
@@ -102,3 +160,7 @@ Cao, Z., Chuang, C.-H., King, J.-K. & Lin, C.-T. (2019). Multi-channel EEG recor
 ## Built with
 
 Python, LangGraph, FastAPI, MCP, n8n, scikit-learn, LightGBM, PyTorch, MNE, Streamlit, SQLite, pytest
+
+## License
+
+MIT. You can use, change and share it, also commercially.

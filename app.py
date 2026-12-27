@@ -11,7 +11,7 @@ import streamlit as st
 from vieraugen.demo_data import Demo
 from vieraugen.policy import TEXT
 from vieraugen.service import DecisionError, Service
-from vieraugen.setup import build
+from vieraugen.setup import open_service
 from vieraugen.text_agent import TextAgent
 from vieraugen.workflows import WorkflowError, load_all, parse
 
@@ -75,16 +75,16 @@ def text_agent():
 
 @st.cache_resource
 def shared_service():
-    return build(SHARED, text_agent())[0]
+    return open_service(SHARED, setting)[0]
 
 
 @st.cache_data
 def eeg_data():
-    return json.loads((ROOT / "eeg" / "model.json").read_text())["replay"], json.loads((ROOT / "eeg" / "results.json").read_text())
+    return json.loads((ROOT / "eeg" / "replay.json").read_text()), json.loads((ROOT / "eeg" / "results.json").read_text())
 
 
 if "svc" not in S and SHARED:
-    S.svc, S.flows, S.custom = shared_service(), load_all(), set()
+    S.svc, S.flows, S.custom = shared_service(), {}, set()
 if "svc" not in S:
     with st.spinner("Preparing the demo company"):
         S.demo, S.flows = Demo(int(time.time())), load_all()
@@ -194,7 +194,7 @@ def page_review():
     reading, rule = svc.alertness(reviewer, signal), svc.rule_for(row["id"], reviewer, signal)
     wf = svc.verifiers[row["workflow"]].wf
 
-    st.caption(f"{len(queue)} waiting for you. Some items are attention tests: the agent stays silent and you should spot the mistake.")
+    st.caption(f"{len(queue)} waiting for you. Some items can be attention tests: the agent stays silent and you should spot the mistake.")
     st.header(wf["action"].format(**{k: show(v) for k, v in row["item"].items()}))
     risk_note = f"{len(res['findings'])} finding(s)" if res["findings"] else ("High value" if res["valuable"] else "No problem found by the agent")
     state = {"alert": ("go", "You seem alert"), "tired": ("warn", "You seem tired"), "unclear": ("wait", "Not enough data yet")}[reading.state]
@@ -257,6 +257,8 @@ def page_results():
             st.dataframe(log, hide_index=True, width="stretch")
     else:
         st.info("No decisions yet.")
+    if os.environ.get("VIERAUGEN_HOME"):        # the evaluations below belong to the demo company
+        return
 
     data = json.loads((ROOT / "experiments" / "results.json").read_text())
     st.subheader("Simulation: which review rule lets fewer mistakes through?")
@@ -331,6 +333,7 @@ def language_test():
     a.metric("Problems found", f"{out['found']} of {out['problems']}")
     b.metric("False alarms", f"{out['false_alarms']} of {out['harmless']}")
     c.metric("Model", out["model"].split("/")[-1])
+    st.download_button("Download the results", json.dumps(out, indent=1), "text_results.json", "application/json")
     st.dataframe(pd.DataFrame(out["rows"])[["text", "problem", "concern", "reason", "rule"]], hide_index=True, width="stretch")
 
 
@@ -339,21 +342,22 @@ def page_eeg():
     replay, res = eeg_data()
     st.markdown(f"Models learned from public EEG recordings of a 90-minute driving task and were tested on **a person they had never seen**. "
                 f"{res['people']} people, {res['sessions']} sessions, {res['examples']:,} examples.")
-    names = {"clock": "Only a clock (minutes since the start)", "linear": "EEG, linear model, 3 s", "linear_90s": "EEG, linear model, 90 s average",
-             "trees": "EEG, boosted trees, 3 s", "trees_90s": "EEG, boosted trees, 90 s average", "network": "EEG, neural network, 3 s",
-             "network_90s": "EEG, neural network, 90 s average"}
-    t = pd.DataFrame([dict(Model=names[m["model"]], Accuracy=m["mean_balanced"] * 100, AUC=m["mean_auc"],
-                           calm=m["s14"]["alert_correct"] * 100) for m in res["models"]]).sort_values("Accuracy", ascending=False)
+    names = {"clock": "Only a clock (minutes since the start)", "linear": "Linear model, 3 s", "linear_90s": "Linear model, 90 s average",
+             "trees": "Boosted trees, 3 s", "trees_90s": "Boosted trees, 90 s average", "network": "Neural network, 3 s",
+             "network_90s": "Neural network, 90 s average", "chosen": "Automatically chosen, 3 s", "chosen_90s": "Automatically chosen, 90 s average"}
+    t = pd.DataFrame([dict(Model=names[m["model"]], Accuracy=m["mean_balanced"] * 100, tired=m["mean_tired_found"] * 100,
+                           alert=m["mean_alert_correct"] * 100, AUC=m["mean_auc"]) for m in res["models"]]).sort_values("Accuracy", ascending=False)
     bar = dict(format="%.0f%%", min_value=0, max_value=100)
     st.dataframe(t, hide_index=True, width="stretch", column_config={
         "Accuracy": st.column_config.ProgressColumn("Balanced accuracy", **bar), "AUC": st.column_config.NumberColumn(format="%.2f"),
-        "calm": st.column_config.ProgressColumn("Correct for the driver who stayed alert", **bar)})
+        "tired": st.column_config.ProgressColumn("Tired moments found", **bar), "alert": st.column_config.ProgressColumn("Alert moments correct", **bar)})
     m = {x["model"]: x for x in res["models"]}
-    best, clock = m["linear_90s"], m["clock"]
-    st.markdown(f"**Result:** the best EEG model reaches {best['mean_balanced']:.0%}, hardly more than a simple clock with {clock['mean_balanced']:.0%}. "
-                f"It is still below the 80% target. Its advantage is fairness: one driver stayed alert for the whole drive. "
-                f"The clock called that driver tired in {1 - clock['s14']['alert_correct']:.0%} of cases, the EEG model never did. "
-                "The neural network did no better than guessing, probably because four people are too few to train it.")
+    best, clock = m["trees_90s"], m["clock"]
+    single = [p["balanced"] for p in best["people"].values() if "balanced" in p]
+    st.markdown(f"**Result:** the best model reaches {best['mean_balanced']:.0%}, where 50% is guessing. With this many people, the true value is likely "
+                f"between {best['interval'][0]:.0%} and {best['interval'][1]:.0%}. The first test with only four people gave 76% and suggested that a clock is "
+                f"almost as good. With {res['people']} people, the clock falls to {clock['mean_balanced']:.0%}: people get tired at very different times.")
+    st.markdown(f"**Limit:** it works much better for some people than for others, from {min(single):.0%} to {max(single):.0%}.")
     st.subheader("Follow one drive")
     who = st.selectbox("Recording", list(replay), format_func=lambda x: f"Driver {x[1:3]}, {x[4:]}", index=list(replay).index("s09_060317n"), key="drive")
     d = pd.DataFrame(replay[who])
