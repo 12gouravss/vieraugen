@@ -3,7 +3,9 @@
 Needs LLM_API_KEY, or LLM_BASE_URL for a model on your own computer.
 --retry repeats only the texts that got no answer last time. Answers that exist are never asked again.
 The texts were written before the first run and are not used in the prompt.
+--cases FILE.csv tests other texts. Columns: workflow, text, problem (yes or no). Saved next to the file as FILE_results.json.
 """
+import csv
 import json
 import sys
 from pathlib import Path
@@ -14,18 +16,30 @@ from vieraugen.setup import build                       # noqa: E402
 from vieraugen.text_agent import TextAgent, Unavailable  # noqa: E402
 
 
-def run(agent, progress=lambda share: None, before=None):
+def read_cases(path):
+    with open(path, newline="", encoding="utf-8-sig") as f:
+        rows = list(csv.DictReader(f))
+    out = []
+    for n, r in enumerate(rows, 2):
+        workflow, text, problem = ((r.get(k) or "").strip() for k in ("workflow", "text", "problem"))
+        if workflow not in ("supplier_payment", "customer_refund", "access_request") or not text or problem.lower() not in ("yes", "no"):
+            sys.exit(f"Line {n}: needs a known workflow, a text, and yes or no for problem.")
+        out.append(dict(workflow=workflow, text=text, problem=problem.lower() == "yes"))
+    return out
+
+
+def run(agent, progress=lambda share: None, before=None, cases=None):
     """before: an earlier result. Only its unanswered texts are asked again."""
     kept = {r["text"]: r for r in (before or {}).get("rows", []) if r["concern"] != "unavailable"}
     svc, samples = build()
-    cases, rows = json.loads((ROOT / "experiments" / "text_cases.json").read_text()), []
+    cases, rows = cases or json.loads((ROOT / "experiments" / "text_cases.json").read_text()), []
     for n, case in enumerate(cases):
         if case["text"] in kept:
             rows.append(kept[case["text"]])
             progress((n + 1) / len(cases))
             continue
         verifier = svc.verifiers[case["workflow"]]
-        item = {**samples[case["workflow"]][n], "note": case["text"]}
+        item = {**samples[case["workflow"]][n % 40], "note": case["text"]}
         rules_only = bool(verifier.verify(item)["findings"])
         try:
             out = agent.check(verifier.wf, item, verifier.record_for(item))
@@ -44,14 +58,17 @@ if __name__ == "__main__":
     agent = TextAgent.from_settings()
     if not agent:
         sys.exit("Set LLM_API_KEY first.")
-    path, before = ROOT / "experiments" / "text_results.json", None
+    path, before, cases = ROOT / "experiments" / "text_results.json", None, None
+    if "--cases" in sys.argv:
+        source = Path(sys.argv[sys.argv.index("--cases") + 1])
+        path, cases = source.with_name(source.stem + "_results.json"), read_cases(source)
     if "--retry" in sys.argv:
         before = json.loads(path.read_text())
         if before["model"] != agent.model:
             sys.exit(f"The saved result is from {before['model']}, not from {agent.model}.")
         print(f"Repeating only the {before['total'] - before['answered']} unanswered texts.")
-    print(f"Testing {agent.model} on 36 texts. A model on your own computer can take several minutes.")
-    result = run(agent, lambda share: print(f"\r{share:4.0%} done", end="", flush=True), before)
+    print(f"Testing {agent.model} on {len(cases or range(36))} texts. A model on your own computer can take several minutes.")
+    result = run(agent, lambda share: print(f"\r{share:4.0%} done", end="", flush=True), before, cases)
     print()
     if result["answered"]:
         path.write_text(json.dumps(result, indent=1))
@@ -60,4 +77,4 @@ if __name__ == "__main__":
     print(f"Problems found: {result['found']} of {result['problems']}")
     print(f"False alarms:   {result['false_alarms']} of {result['harmless']}")
     print(f"Unanswered:     {result['total'] - result['answered']}")
-    print("Saved in experiments/text_results.json")
+    print(f"Saved in {path}")

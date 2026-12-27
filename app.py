@@ -209,8 +209,9 @@ def page_review():
         for f in res["findings"]:
             st.markdown(f"<b>{'Stop' if f['severity'] == 'high' else 'Look'}:</b> {ESC(f['message'])}"
                         + (" <i>(language model)</i>" if f.get("source") else ""), unsafe_allow_html=True)
-        if svc.text_agent and res.get("text_check", {}).get("concern") == "unavailable":
-            st.caption("The text agent could not read this item. Please read the text yourself.")
+        read = res.get("text_check", {})
+        if read.get("concern") == "unavailable" or read.get("unsure"):
+            st.warning("The text agent is not sure about this item. Please read the text yourself.")
         st.markdown(f"**{'You are the second person. Your decision is final' if second else TEXT[rule]}.**")
         answer = None
         if rule == "check_question":

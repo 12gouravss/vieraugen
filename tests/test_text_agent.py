@@ -140,3 +140,20 @@ def test_model_stuck_with_tools_gives_a_plain_answer():
     with pytest.raises(Unavailable):
         a.check(FLOW, text)
     assert len(a.seen) == 1
+
+
+def test_plain_no_problem_is_not_trusted():
+    plain = httpx.Response(200, json={"choices": [{"message": {"content": '{"concern": "none"}'}}]})
+    out = agent(httpx.Response(500), httpx.Response(500), plain).check(FLOW, item(note="Boxes are missing.")[1])
+    assert out["concern"] == "none" and out["unsure"] is True
+
+
+def test_texts_from_other_people(tmp_path):
+    from experiments.text_check import read_cases, run
+    f = tmp_path / "friends.csv"
+    f.write_text('workflow,text,problem\nsupplier_payment,"Two boxes, maybe more, are missing",yes\naccess_request,All good,no\n')
+    out = run(agent(answer("report", concern="stop", quote="missing"), answer("report", concern="none")), cases=read_cases(f))
+    assert (out["found"], out["false_alarms"], out["total"]) == (1, 0, 2)
+    f.write_text("workflow,text,problem\nsupplier_payment,x,maybe\n")
+    with pytest.raises(SystemExit, match="Line 2"):
+        read_cases(f)

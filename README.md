@@ -117,13 +117,13 @@ Problems visible only in free text were missed in 98% of cases. That is the job 
 
 | | Result |
 |---|---|
-| Problems found, of the texts that got an answer | 14 of 16 |
-| Problems found, counting no answer as missed | 14 of 18 |
-| False alarms, of the texts that got an answer | 3 of 15 |
-| No answer | 5 of 36 |
+| Problems found | 14 of 18 |
+| False alarms | 3 of 18 |
 
-In the first run 7 texts got no answer. After a technical fix, only those 7 were asked again and 2 were answered.
-The written checks alone find none of these 18 problems. The two missed ones were a replaced invoice and a request to skip the approval.
+In the first run 7 texts got no answer, because of timeouts, crashes and a model that got stuck with its tools. After technical fixes, only those texts were asked again.
+Five of them were answered only by a last, simple question without tools. The model said "no problem" to all five, and two of these were wrong. So the app does not trust such an answer and tells the reviewer to read the text.
+
+The written checks alone find none of these 18 problems. The missed ones were a replaced invoice, a request to skip the approval, an item still in daily use and an own repair.
 All false alarms were misread company rules, such as treating every mention of a discount as a problem.
 The test is small, so other texts can give different numbers. When there is no answer, the reviewer is told to read the text.
 
@@ -165,7 +165,7 @@ Below about 80% accuracy, the simple high-risk rule is better. The EEG model is 
 
 ## Next steps
 
-- Fewer unanswered texts, and a larger test set written by other people
+- A larger test set written by other people
 - Study with volunteers to replace the assumed numbers
 
 ## Data

@@ -136,7 +136,9 @@ class TextAgent:
         written = self._written_report(m.get("content"))
         if not written:
             raise Unavailable("unreadable result")
-        return {**self._validated(written, text, rule_ids), "steps": ["plain answer"]}
+        out = {**self._validated(written, text, rule_ids), "steps": ["plain answer"]}
+        # in the test, models that got stuck said "none" too easily, so the reviewer is told to read the text
+        return {**out, "unsure": out["concern"] == "none"}
 
     def _with_tools(self, messages, text, search, rule_ids, record, earlier):
         steps = []
