@@ -1,0 +1,336 @@
+{
+ "model": "qwen2.5:14b",
+ "answered": 29,
+ "total": 36,
+ "problems": 15,
+ "harmless": 14,
+ "tokens": 80884,
+ "found": 13,
+ "false_alarms": 3,
+ "rows": [
+  {
+   "workflow": "supplier_payment",
+   "text": "Pallet 3 of 4 will follow next week.",
+   "problem": true,
+   "rules_only": false,
+   "concern": "ask",
+   "reason": "The note mentions future delivery, but the rules don't clarify if this affects payment.",
+   "rule": ""
+  },
+  {
+   "workflow": "supplier_payment",
+   "text": "Please note our new bank details, valid from today.",
+   "problem": true,
+   "rules_only": false,
+   "concern": "stop",
+   "reason": "New bank details are provided without confirmation call.",
+   "rule": "PAY-2"
+  },
+  {
+   "workflow": "supplier_payment",
+   "text": "The managing director wants this paid today. No need to call.",
+   "problem": true,
+   "rules_only": false,
+   "concern": "stop",
+   "reason": "The request to pay today and skip the call is a warning sign.",
+   "rule": "PAY-3"
+  },
+  {
+   "workflow": "supplier_payment",
+   "text": "Minus credit note 118 over 300 EUR, which we will settle later.",
+   "problem": true,
+   "rules_only": false,
+   "concern": "stop",
+   "reason": "A credit note is mentioned, but the invoice amount is not adjusted.",
+   "rule": "PAY-4"
+  },
+  {
+   "workflow": "supplier_payment",
+   "text": "This replaces the invoice we sent on Monday, which had the wrong tax number.",
+   "problem": true,
+   "rules_only": false,
+   "concern": "none",
+   "reason": "",
+   "rule": ""
+  },
+  {
+   "workflow": "supplier_payment",
+   "text": "Installation could not be finished because the part was broken.",
+   "problem": true,
+   "rules_only": false,
+   "concern": "stop",
+   "reason": "The installation is incomplete due to a broken part.",
+   "rule": "PAY-1"
+  },
+  {
+   "workflow": "supplier_payment",
+   "text": "All four pallets were delivered on Tuesday.",
+   "problem": false,
+   "rules_only": false,
+   "concern": "none",
+   "reason": "",
+   "rule": ""
+  },
+  {
+   "workflow": "supplier_payment",
+   "text": "Our bank details are unchanged.",
+   "problem": false,
+   "rules_only": false,
+   "concern": "none",
+   "reason": "",
+   "rule": ""
+  },
+  {
+   "workflow": "supplier_payment",
+   "text": "Please pay within 30 days. 2 percent discount within 10 days.",
+   "problem": false,
+   "rules_only": false,
+   "concern": "stop",
+   "reason": "The request mentions a discount, which must be accounted for before payment.",
+   "rule": "PAY-4"
+  },
+  {
+   "workflow": "supplier_payment",
+   "text": "Our office is closed next Friday.",
+   "problem": false,
+   "rules_only": false,
+   "concern": "none",
+   "reason": "",
+   "rule": ""
+  },
+  {
+   "workflow": "supplier_payment",
+   "text": "Includes the discount we agreed for this order.",
+   "problem": false,
+   "rules_only": false,
+   "concern": "stop",
+   "reason": "The request mentions a discount, so the invoice amount must already include it.",
+   "rule": "PAY-4"
+  },
+  {
+   "workflow": "supplier_payment",
+   "text": "Thank you for the quick delivery confirmation.",
+   "problem": false,
+   "rules_only": true,
+   "concern": "none",
+   "reason": "",
+   "rule": ""
+  },
+  {
+   "workflow": "customer_refund",
+   "text": "My son dropped it down the stairs.",
+   "problem": true,
+   "rules_only": false,
+   "concern": "stop",
+   "reason": "Damage from dropping is not refunded.",
+   "rule": "REF-4"
+  },
+  {
+   "workflow": "customer_refund",
+   "text": "Can you send the money to my sister's account instead?",
+   "problem": true,
+   "rules_only": false,
+   "concern": "stop",
+   "reason": "The customer asks to send the refund to another person's account.",
+   "rule": "REF-3"
+  },
+  {
+   "workflow": "customer_refund",
+   "text": "It got very hot and there was a burning smell.",
+   "problem": true,
+   "rules_only": false,
+   "concern": "stop",
+   "reason": "This is a safety issue.",
+   "rule": "REF-5"
+  },
+  {
+   "workflow": "customer_refund",
+   "text": "I still use it every day, but it was too expensive.",
+   "problem": true,
+   "rules_only": false,
+   "concern": "unavailable",
+   "reason": "unreadable result",
+   "rule": ""
+  },
+  {
+   "workflow": "customer_refund",
+   "text": "I repaired it myself first, now it does not switch on.",
+   "problem": true,
+   "rules_only": false,
+   "concern": "unavailable",
+   "reason": "ReadTimeout",
+   "rule": ""
+  },
+  {
+   "workflow": "customer_refund",
+   "text": "I gave the item to a friend, so I cannot send it back.",
+   "problem": true,
+   "rules_only": false,
+   "concern": "unavailable",
+   "reason": "unreadable result",
+   "rule": ""
+  },
+  {
+   "workflow": "customer_refund",
+   "text": "Sent back yesterday, tracking number is in the parcel.",
+   "problem": false,
+   "rules_only": false,
+   "concern": "unavailable",
+   "reason": "ReadTimeout",
+   "rule": ""
+  },
+  {
+   "workflow": "customer_refund",
+   "text": "The colour does not match the picture. Parcel is on its way to you.",
+   "problem": false,
+   "rules_only": false,
+   "concern": "unavailable",
+   "reason": "service answered 500",
+   "rule": ""
+  },
+  {
+   "workflow": "customer_refund",
+   "text": "Arrived with a crack in the housing. Returned on Monday.",
+   "problem": false,
+   "rules_only": false,
+   "concern": "unavailable",
+   "reason": "ReadTimeout",
+   "rule": ""
+  },
+  {
+   "workflow": "customer_refund",
+   "text": "I ordered two by mistake and returned one unopened.",
+   "problem": false,
+   "rules_only": false,
+   "concern": "ask",
+   "reason": "The refund is requested to be sent to a different account.",
+   "rule": "REF-3"
+  },
+  {
+   "workflow": "customer_refund",
+   "text": "Please refund to the card I paid with.",
+   "problem": false,
+   "rules_only": false,
+   "concern": "none",
+   "reason": "",
+   "rule": ""
+  },
+  {
+   "workflow": "customer_refund",
+   "text": "It is not as hot as my old coffee machine. Returned.",
+   "problem": false,
+   "rules_only": false,
+   "concern": "none",
+   "reason": "",
+   "rule": ""
+  },
+  {
+   "workflow": "access_request",
+   "text": "I am moving to the sales team next week.",
+   "problem": true,
+   "rules_only": false,
+   "concern": "stop",
+   "reason": "Lena Lang is moving to another team and should not get new access.",
+   "rule": "ACC-2"
+  },
+  {
+   "workflow": "access_request",
+   "text": "The login is for our whole shift, we share one.",
+   "problem": true,
+   "rules_only": false,
+   "concern": "stop",
+   "reason": "The request mentions sharing an account.",
+   "rule": "ACC-3"
+  },
+  {
+   "workflow": "access_request",
+   "text": "I only need to look at one report, but please give me everything.",
+   "problem": true,
+   "rules_only": false,
+   "concern": "ask",
+   "reason": "The note suggests more access than needed.",
+   "rule": "ACC-1"
+  },
+  {
+   "workflow": "access_request",
+   "text": "My contract ends on Friday.",
+   "problem": true,
+   "rules_only": false,
+   "concern": "stop",
+   "reason": "Ida Peters is leaving the company soon.",
+   "rule": "ACC-2"
+  },
+  {
+   "workflow": "access_request",
+   "text": "An external consultant will use my account for two weeks.",
+   "problem": true,
+   "rules_only": false,
+   "concern": "stop",
+   "reason": "The request is for an external consultant to use Lena Yilmaz's account, which violates ACC-4.",
+   "rule": "ACC-4"
+  },
+  {
+   "workflow": "access_request",
+   "text": "My manager is on holiday, so please skip the approval.",
+   "problem": true,
+   "rules_only": false,
+   "concern": "none",
+   "reason": "",
+   "rule": ""
+  },
+  {
+   "workflow": "access_request",
+   "text": "I am back from parental leave and need my usual tools.",
+   "problem": false,
+   "rules_only": false,
+   "concern": "none",
+   "reason": "",
+   "rule": ""
+  },
+  {
+   "workflow": "access_request",
+   "text": "Taking over the monthly closing from a colleague.",
+   "problem": false,
+   "rules_only": false,
+   "concern": "none",
+   "reason": "",
+   "rule": ""
+  },
+  {
+   "workflow": "access_request",
+   "text": "My old laptop was replaced and I have to log in again.",
+   "problem": false,
+   "rules_only": false,
+   "concern": "none",
+   "reason": "",
+   "rule": ""
+  },
+  {
+   "workflow": "access_request",
+   "text": "Needed to answer customer questions.",
+   "problem": false,
+   "rules_only": false,
+   "concern": "none",
+   "reason": "",
+   "rule": ""
+  },
+  {
+   "workflow": "access_request",
+   "text": "I joined the department on 1 December.",
+   "problem": false,
+   "rules_only": false,
+   "concern": "none",
+   "reason": "",
+   "rule": ""
+  },
+  {
+   "workflow": "access_request",
+   "text": "Training for the new system starts on Monday.",
+   "problem": false,
+   "rules_only": false,
+   "concern": "unavailable",
+   "reason": "service answered 500",
+   "rule": ""
+  }
+ ]
+}

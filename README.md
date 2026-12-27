@@ -98,7 +98,7 @@ The function can be a tool of any AI agent, such as LangChain, CrewAI or your ow
 
 ```bash
 export LLM_BASE_URL=http://localhost:11434/v1 LLM_MODEL=qwen2.5:14b
-python experiments/text_check.py      # tests the model on 36 texts and saves experiments/text_results.json
+python experiments/text_check.py      # add --retry to repeat unanswered texts. Tests the model on 36 texts and saves experiments/text_results.json
 ```
 
 Or any OpenAI-compatible service with `LLM_API_KEY`, `LLM_BASE_URL` (default Groq) and `LLM_MODEL` (default `openai/gpt-oss-120b`).
@@ -113,7 +113,18 @@ Questions or ideas? Please open an issue. Tests: `pip install -r requirements-de
 The planted mistakes match the checks, so this shows that the checks work, not that every real mistake would be found.
 Problems visible only in free text were missed in 98% of cases. That is the job of the language model.
 
-**Language model:** not measured yet. The test set is ready: 36 hand-written texts, half of them with a hidden problem (`experiments/text_check.py`).
+**Language model**, Qwen2.5 14B running locally with Ollama on a laptop. Tested on 36 hand-written texts, half of them with a hidden problem:
+
+| | Result |
+|---|---|
+| Problems found, of the texts that got an answer | 13 of 15 |
+| Problems found, counting no answer as missed | 13 of 18 |
+| False alarms, of the texts that got an answer | 3 of 14 |
+| No answer (timeouts, crashes, unreadable output) | 7 of 36 |
+
+The written checks alone find none of these 18 problems. The two missed ones were a replaced invoice and a request to skip the approval.
+All false alarms were misread company rules, such as treating every mention of a discount as a problem.
+The test is small, so other texts can give different numbers. When there is no answer, the reviewer is told to read the text.
 
 **EEG tiredness model**, always tested on a person it had never seen (15 people, 25 sessions, 5,248 examples):
 
@@ -153,7 +164,7 @@ Below about 80% accuracy, the simple high-risk rule is better. The EEG model is 
 
 ## Next steps
 
-- Measure the language model with a real service
+- Fewer unanswered texts, and a larger test set written by other people
 - Study with volunteers to replace the assumed numbers
 
 ## Data

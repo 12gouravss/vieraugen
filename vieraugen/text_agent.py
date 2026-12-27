@@ -39,17 +39,24 @@ TOOLS = [
 ]
 
 
+CONCERNS = ("none", "ask", "stop")
+
+
 class Unavailable(Exception):
     pass
 
 
 class TextAgent:
+    pause = 3
+
     def __init__(self, key, base_url="https://api.groq.com/openai/v1", model="openai/gpt-oss-120b", client=None, max_steps=4,
                  daily_limit=300, policies=FOLDER):
         self.model, self.max_steps, self.daily_limit = model, max_steps, daily_limit
         self.policies = policies
         local = "localhost" in base_url or "127.0.0.1" in base_url       # a model on your own computer may be slow
         self.http = client or httpx.Client(timeout=300 if local else 30)
+        # local models sometimes write without end, so their answers are kept short
+        self.length = {"max_tokens": 700} if local else {"max_completion_tokens": 1500}
         self.url, self.headers = base_url.rstrip("/") + "/chat/completions", {"Authorization": f"Bearer {key}"}
         self.day, self.calls, self.tokens = None, 0, 0
 
@@ -67,7 +74,7 @@ class TextAgent:
             self.day, self.calls = today, 0
         if self.calls >= self.daily_limit:
             raise Unavailable("daily limit reached")
-        body = {"model": self.model, "messages": messages, "tools": TOOLS, "temperature": 0, "max_completion_tokens": 1500,
+        body = {"model": self.model, "messages": messages, "tools": TOOLS, "temperature": 0, **self.length,
                 "tool_choice": {"type": "function", "function": {"name": "report"}} if last else "auto"}
         for attempt in range(3):
             self.calls += 1
@@ -75,6 +82,9 @@ class TextAgent:
                 r = self.http.post(self.url, json=body, headers=self.headers)
             except httpx.HTTPError as e:
                 raise Unavailable(type(e).__name__) from e
+            if r.status_code >= 500 and attempt == 0:       # a crash in the service is often gone a moment later
+                time.sleep(self.pause)
+                continue
             if r.status_code != 429 or attempt == 2:
                 break
             try:
@@ -111,7 +121,7 @@ class TextAgent:
             calls = m.get("tool_calls") or []
             if not calls:
                 written = self._written_report(m.get("content"))
-                if written:
+                if written and written["concern"] in CONCERNS:
                     return {**self._validated(written, text, {d["id"] for d in search.docs}), "steps": steps}
                 messages += [{"role": "assistant", "content": m.get("content") or ""},
                              {"role": "user", "content": "Finish by calling report."}]
@@ -124,6 +134,10 @@ class TextAgent:
                         raise ValueError
                 except (KeyError, TypeError, ValueError):
                     name, args = "unreadable", {}
+                if name == "report" and args.get("concern") not in CONCERNS and n < self.max_steps - 1:
+                    messages.append({"role": "tool", "tool_call_id": c.get("id", ""),
+                                     "content": "Not readable. Call report again with concern set to none, ask or stop."})
+                    continue
                 if name == "report":
                     return {**self._validated(args, text, {d["id"] for d in search.docs}), "steps": steps}
                 steps.append(name)
@@ -148,7 +162,7 @@ class TextAgent:
     @staticmethod
     def _validated(args, text, rules):
         concern = args.get("concern")
-        if concern not in ("none", "ask", "stop"):
+        if concern not in CONCERNS:
             raise Unavailable("unreadable result")
         if concern == "none":
             return dict(concern="none", reason="", quote="", rule="")

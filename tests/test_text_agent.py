@@ -8,6 +8,7 @@ from vieraugen.setup import build
 from vieraugen.text_agent import TextAgent, Unavailable
 from vieraugen.workflows import load_all
 
+TextAgent.pause = 0
 FLOW = load_all()["supplier_payment"]
 
 
@@ -70,13 +71,13 @@ def test_text_cannot_close_the_data_block():
 
 
 @pytest.mark.parametrize("bad", [httpx.Response(500), httpx.Response(200, text="oops"), httpx.Response(200, json={"choices": []}),
-                                 answer("report", concern="maybe")])
+                                 ])
 def test_failure_is_visible_and_harmless(bad):
     with pytest.raises(Unavailable):
-        agent(bad).check(FLOW, item()[1])
+        agent(bad, bad).check(FLOW, item()[1])
     bad = httpx.Response(500)
     svc, it = item()
-    svc.text_agent = agent(bad)
+    svc.text_agent = agent(bad, bad)
     res = svc.read_text(svc.submit("supplier_payment", it))
     assert res["text_check"]["concern"] == "unavailable"
 
@@ -103,3 +104,25 @@ def test_report_written_as_text_is_understood(text):
     plain = httpx.Response(200, json={"choices": [{"message": {"role": "assistant", "content": text}}]})
     out = agent(plain).check(FLOW, item(note="Boxes are still missing.")[1])
     assert (out["concern"], out["rule"]) == ("stop", "PAY-1")
+
+
+GOOD = answer("report", **{**REPORT, "quote": "missing"})
+
+
+def test_recovers_from_crash_and_garbled_report():
+    text = item(note="Boxes are missing.")[1]
+    assert agent(httpx.Response(500), GOOD).check(FLOW, text)["concern"] == "stop"
+    a = agent(answer("report", concern="maybe"), GOOD)
+    assert a.check(FLOW, text)["concern"] == "stop" and "Not readable" in a.seen[1]["messages"][-1]["content"]
+    with pytest.raises(Unavailable):
+        agent(*[answer("report", concern="maybe")] * 4).check(FLOW, text)
+
+
+def test_retry_keeps_existing_answers():
+    from experiments.text_check import run
+    first = run(agent(*[answer("report", concern="none")] * 35, httpx.Response(400)))
+    assert first["answered"] == 35
+    a = agent(answer("report", concern="none"))
+    second = run(a, before=first)
+    assert len(a.seen) == 1 and second["answered"] == 36 and second["answered_first_run"] == 35
+    assert second["rows"][:35] == first["rows"][:35]

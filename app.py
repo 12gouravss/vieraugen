@@ -329,10 +329,12 @@ def language_test():
             S.language_test = False
             st.error(str(e))
             return
-    a, b, c = st.columns(3)
+    a, b, d, c = st.columns(4)
     a.metric("Problems found", f"{out['found']} of {out['problems']}")
     b.metric("False alarms", f"{out['false_alarms']} of {out['harmless']}")
+    d.metric("No answer", f"{out['total'] - out['answered']} of {out['total']}")
     c.metric("Model", out["model"].split("/")[-1])
+    st.markdown("The first two numbers count only the texts that got an answer. If there is no answer, the reviewer is told to read the text.")
     st.download_button("Download the results", json.dumps(out, indent=1), "text_results.json", "application/json")
     st.dataframe(pd.DataFrame(out["rows"])[["text", "problem", "concern", "reason", "rule"]], hide_index=True, width="stretch")
 
