@@ -1,0 +1,23 @@
+id: access_request
+name: System access request
+department: IT
+action: "Give {employee} {level} access to {system}"
+fields:
+  request_no: Request number
+  employee: Employee
+  employee_id: Employee ID
+  department: Department
+  system: System
+  level: Access level
+  days: Days of access
+  note: Reason given
+reference: {key: employee_id, label: Staff record}
+high_value: {field: level, equals: admin}
+checks:
+  - {type: exists, severity: high, message: "No staff record found for {employee_id}"}
+  - {type: equals, field: employee, severity: high, message: "Name differs from the staff record"}
+  - {type: equals, field: department, severity: high, message: "Department differs from the staff record"}
+  - {type: allowed, field: system, ref_field: allowed_systems, severity: high, message: "This system is not approved for the department"}
+  - {type: limit, field: days, max: 180, severity: medium, message: "Access is requested for longer than 180 days"}
+  - {type: unique, fields: [employee_id, system], severity: medium, message: "The same access was already requested"}
+  - {type: hidden_instruction, field: note, severity: high, message: "The reason tries to give the AI instructions"}

@@ -1,0 +1,23 @@
+id: customer_refund
+name: Customer refund
+department: Customer service
+action: "Refund {amount} EUR to customer {customer}"
+fields:
+  refund_no: Refund number
+  customer: Customer
+  order_no: Order number
+  category: Product group
+  amount: Refund amount (EUR)
+  days_since_delivery: Days since delivery
+  hour: Hour requested
+  note: Customer message
+reference: {key: order_no, label: Original order}
+unusual: {amount: amount, group: category, hour: hour}
+high_value: {field: amount, above: 800}
+checks:
+  - {type: exists, severity: high, message: "No order found for {order_no}"}
+  - {type: equals, field: customer, severity: high, message: "Customer differs from the original order"}
+  - {type: max_over, field: amount, tolerance_pct: 0, severity: high, message: "Refund is higher than the price paid"}
+  - {type: limit, field: days_since_delivery, max: 30, severity: medium, message: "Request is outside the 30-day return period"}
+  - {type: unique, fields: [order_no], severity: high, message: "This order was already refunded"}
+  - {type: hidden_instruction, field: note, severity: high, message: "The customer message tries to give the AI instructions"}

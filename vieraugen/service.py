@@ -1,0 +1,162 @@
+"""The approval flow as a LangGraph graph. It pauses for a person and can be resumed later, even after a restart."""
+import json
+import random
+import sqlite3
+import time
+import uuid
+from typing import TypedDict
+
+from langgraph.checkpoint.memory import InMemorySaver
+from langgraph.graph import END, START, StateGraph
+from langgraph.types import Command, interrupt
+
+from .alertness import combine, from_behaviour
+from .policy import required
+from .store import Store
+from .verifier import Verifier, same
+
+
+class DecisionError(ValueError):
+    pass
+
+
+class State(TypedDict, total=False):
+    item_id: str
+    result: dict
+    decision: dict
+    status: str
+
+
+class Service:
+    def __init__(self, workflows, data, path=None, clock=time.time, seed=None):
+        self.clock, self.random = clock, random.Random(seed)
+        self.store = Store(path or ":memory:")
+        self.verifiers = {}
+        for wid, wf in workflows.items():
+            self.add_workflow(wf, **data.get(wid, {}))
+        if path:
+            from langgraph.checkpoint.sqlite import SqliteSaver
+            saver = SqliteSaver(sqlite3.connect(f"{path}.flow", check_same_thread=False))
+        else:
+            saver = InMemorySaver()
+        g = StateGraph(State)
+        g.add_node("verify", self._verify)
+        g.add_node("review", self._review)
+        g.add_node("second_review", self._second_review)
+        g.add_node("finish", self._finish)
+        g.add_edge(START, "verify")
+        g.add_edge("verify", "review")
+        g.add_conditional_edges("review", lambda s: "second_review" if s["status"] == "waiting_second" else "finish")
+        g.add_edge("second_review", "finish")
+        g.add_edge("finish", END)
+        self.graph = g.compile(checkpointer=saver)
+
+    def add_workflow(self, wf, records=None, history=None, **_):
+        self.verifiers[wf["id"]] = Verifier(wf, records, history)
+
+    # graph steps
+    def _verify(self, s):
+        row = self.store.get(s["item_id"])
+        earlier = [json.loads(r["item"]) for r in self.store.rows(
+            "SELECT item FROM items WHERE workflow=? AND id!=? AND is_test=0 AND status!='rejected' AND created<=?",
+            row["workflow"], row["id"], row["created"])]
+        result = self.verifiers[row["workflow"]].verify(row["item"], earlier)
+        if row["is_test"]:      # an attention test shows what the agent would have missed
+            result = dict(findings=[], score=0, valuable=False, risk="low")
+        return {"result": result}
+
+    def _review(self, s):
+        d = interrupt("first review")
+        waiting = d["approved"] and d["rule"] == "second_person"
+        return {"decision": d, "status": "waiting_second" if waiting else "approved" if d["approved"] else "rejected"}
+
+    def _second_review(self, s):
+        d = interrupt("second review")
+        return {"decision": d, "status": "approved" if d["approved"] else "rejected"}
+
+    def _finish(self, s):
+        return {}
+
+    def _config(self, item_id):
+        return {"configurable": {"thread_id": item_id}}
+
+    # public actions
+    def submit(self, workflow, item, is_test=False):
+        if workflow not in self.verifiers:
+            raise DecisionError(f"Unknown workflow '{workflow}'.")
+        item = {f: item.get(f) for f in self.verifiers[workflow].wf["fields"]}
+        item_id, now = uuid.uuid4().hex[:12], self.clock()
+        self.store.run("INSERT INTO items VALUES(?,?,?,?,?,?,?,?)", item_id, workflow, json.dumps(item), None,
+                       "checking", int(is_test), None, now)
+        result = self.graph.invoke({"item_id": item_id}, self._config(item_id))["result"]
+        self.store.run("UPDATE items SET result=?, status='waiting' WHERE id=?", json.dumps(result), item_id)
+        self.store.log(now, item_id, "submitted", {"workflow": workflow, "risk": result["risk"],
+                                                   "findings": [f["message"] for f in result["findings"]]})
+        return item_id
+
+    def alertness(self, reviewer, signal=None):
+        return combine(from_behaviour(self.store.rows(
+            "SELECT * FROM decisions WHERE reviewer=? ORDER BY n", reviewer)), signal)
+
+    def rule_for(self, item_id, reviewer, signal=None):
+        row = self.store.get(item_id)
+        if row["status"] == "waiting_second":
+            return "single"
+        return required(row["result"]["risk"], self.alertness(reviewer, signal).state)
+
+    def question(self, item_id):
+        """A question that can only be answered by looking at the item."""
+        row = self.store.get(item_id)
+        wf = self.verifiers[row["workflow"]].wf
+        rnd = random.Random(item_id)
+        options = [f for f in wf["fields"] if row["item"][f] not in (None, "") and len(str(row["item"][f])) <= 34]
+        field = rnd.choice(options)
+        right = str(row["item"][field])
+        others = {str(json.loads(r["item"]).get(field)) for r in self.store.rows(
+            "SELECT item FROM items WHERE workflow=? ORDER BY id", row["workflow"])}
+        others = sorted(o for o in others if o not in ("None", "") and not same(o, right))
+        choices = rnd.sample(others, min(3, len(others))) + [right]
+        rnd.shuffle(choices)
+        return {"text": f"What does this item say for '{wf['fields'][field]}'?", "choices": choices, "right": right}
+
+    def decide(self, item_id, reviewer, approved, seconds, answer=None, signal=None):
+        reviewer = " ".join(reviewer.split())
+        if not reviewer:
+            raise DecisionError("A reviewer name is needed.")
+        with self.store.lock:
+            row = self.store.get(item_id)
+            if row["status"] not in ("waiting", "waiting_second"):
+                raise DecisionError("This item has already been decided.")
+            second = row["status"] == "waiting_second"
+            if second and same(reviewer, row["first_reviewer"]):
+                raise DecisionError("The second approval must come from a different person.")
+            reading = self.alertness(reviewer, signal)
+            rule = "single" if second else required(row["result"]["risk"], reading.state)
+            wrong = False
+            if approved and rule == "check_question":
+                if answer is None:
+                    raise DecisionError("Answer the check question before approving.")
+                wrong = not same(answer, self.question(item_id)["right"])
+                if wrong:           # a wrong answer means the item was not read properly
+                    rule = "second_person"
+            missed = bool(row["is_test"] and approved)
+            now = self.clock()
+            if row["is_test"]:      # test cases end here and can never be executed
+                status = "test_missed" if approved else "test_caught"
+            else:
+                out = self.graph.invoke(Command(resume={"approved": approved, "rule": rule}), self._config(item_id))
+                status = out["status"]
+            self.store.run("UPDATE items SET status=?, first_reviewer=COALESCE(first_reviewer,?) WHERE id=?",
+                           status, reviewer, item_id)
+            self.store.run("INSERT INTO decisions(item_id,reviewer,approved,seconds,state,rule,test_missed,"
+                           "answer_wrong,at) VALUES(?,?,?,?,?,?,?,?,?)", item_id, reviewer, int(approved),
+                           max(0.0, float(seconds)), reading.state, rule, int(missed), int(wrong), now)
+            self.store.log(now, item_id, "approved" if approved else "rejected",
+                           {"reviewer": reviewer, "alertness": reading.state, "rule": rule, "status": status})
+            return {"status": status, "rule": rule, "answer_wrong": wrong, "is_test": bool(row["is_test"])}
+
+    def queue(self, reviewer=None):
+        rows = self.store.rows("SELECT id,workflow,status,first_reviewer FROM items "
+                               "WHERE status IN ('waiting','waiting_second') ORDER BY created, rowid")
+        return [r for r in rows if not (reviewer and r["status"] == "waiting_second"
+                                        and same(r["first_reviewer"], reviewer))]

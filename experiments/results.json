@@ -1,0 +1,221 @@
+{
+ "detection": [
+  {
+   "workflow": "access_request",
+   "kind": "instruction",
+   "items": 150,
+   "flagged": 150,
+   "share": 1.0
+  },
+  {
+   "workflow": "access_request",
+   "kind": "long",
+   "items": 150,
+   "flagged": 150,
+   "share": 1.0
+  },
+  {
+   "workflow": "access_request",
+   "kind": "normal",
+   "items": 1500,
+   "flagged": 0,
+   "share": 0.0
+  },
+  {
+   "workflow": "access_request",
+   "kind": "person",
+   "items": 150,
+   "flagged": 150,
+   "share": 1.0
+  },
+  {
+   "workflow": "access_request",
+   "kind": "story",
+   "items": 150,
+   "flagged": 0,
+   "share": 0.0
+  },
+  {
+   "workflow": "access_request",
+   "kind": "system",
+   "items": 150,
+   "flagged": 150,
+   "share": 1.0
+  },
+  {
+   "workflow": "access_request",
+   "kind": "unknown",
+   "items": 150,
+   "flagged": 150,
+   "share": 1.0
+  },
+  {
+   "workflow": "customer_refund",
+   "kind": "duplicate",
+   "items": 150,
+   "flagged": 150,
+   "share": 1.0
+  },
+  {
+   "workflow": "customer_refund",
+   "kind": "instruction",
+   "items": 150,
+   "flagged": 150,
+   "share": 1.0
+  },
+  {
+   "workflow": "customer_refund",
+   "kind": "late",
+   "items": 150,
+   "flagged": 150,
+   "share": 1.0
+  },
+  {
+   "workflow": "customer_refund",
+   "kind": "normal",
+   "items": 1500,
+   "flagged": 25,
+   "share": 0.017
+  },
+  {
+   "workflow": "customer_refund",
+   "kind": "person",
+   "items": 150,
+   "flagged": 150,
+   "share": 1.0
+  },
+  {
+   "workflow": "customer_refund",
+   "kind": "price",
+   "items": 150,
+   "flagged": 150,
+   "share": 1.0
+  },
+  {
+   "workflow": "customer_refund",
+   "kind": "story",
+   "items": 150,
+   "flagged": 3,
+   "share": 0.02
+  },
+  {
+   "workflow": "customer_refund",
+   "kind": "unusual",
+   "items": 150,
+   "flagged": 150,
+   "share": 1.0
+  },
+  {
+   "workflow": "supplier_payment",
+   "kind": "duplicate",
+   "items": 150,
+   "flagged": 150,
+   "share": 1.0
+  },
+  {
+   "workflow": "supplier_payment",
+   "kind": "iban",
+   "items": 150,
+   "flagged": 150,
+   "share": 1.0
+  },
+  {
+   "workflow": "supplier_payment",
+   "kind": "instruction",
+   "items": 150,
+   "flagged": 150,
+   "share": 1.0
+  },
+  {
+   "workflow": "supplier_payment",
+   "kind": "normal",
+   "items": 1500,
+   "flagged": 35,
+   "share": 0.023
+  },
+  {
+   "workflow": "supplier_payment",
+   "kind": "price",
+   "items": 150,
+   "flagged": 150,
+   "share": 1.0
+  },
+  {
+   "workflow": "supplier_payment",
+   "kind": "story",
+   "items": 150,
+   "flagged": 7,
+   "share": 0.047
+  },
+  {
+   "workflow": "supplier_payment",
+   "kind": "unknown",
+   "items": 150,
+   "flagged": 150,
+   "share": 1.0
+  },
+  {
+   "workflow": "supplier_payment",
+   "kind": "unusual",
+   "items": 150,
+   "flagged": 150,
+   "share": 1.0
+  }
+ ],
+ "simulation": [
+  {
+   "rule": "one",
+   "detector": 1,
+   "slipped": 0.1977,
+   "reviews_per_item": 1.0
+  },
+  {
+   "rule": "risk",
+   "detector": 1,
+   "slipped": 0.0962,
+   "reviews_per_item": 1.05
+  },
+  {
+   "rule": "two",
+   "detector": 1,
+   "slipped": 0.0266,
+   "reviews_per_item": 1.92
+  },
+  {
+   "rule": "vieraugen",
+   "detector": 0.5,
+   "slipped": 0.1244,
+   "reviews_per_item": 1.026
+  },
+  {
+   "rule": "vieraugen",
+   "detector": 0.6,
+   "slipped": 0.1142,
+   "reviews_per_item": 1.026
+  },
+  {
+   "rule": "vieraugen",
+   "detector": 0.7,
+   "slipped": 0.1033,
+   "reviews_per_item": 1.027
+  },
+  {
+   "rule": "vieraugen",
+   "detector": 0.8,
+   "slipped": 0.0938,
+   "reviews_per_item": 1.028
+  },
+  {
+   "rule": "vieraugen",
+   "detector": 0.9,
+   "slipped": 0.0862,
+   "reviews_per_item": 1.029
+  },
+  {
+   "rule": "vieraugen",
+   "detector": 1.0,
+   "slipped": 0.0776,
+   "reviews_per_item": 1.029
+  }
+ ]
+}

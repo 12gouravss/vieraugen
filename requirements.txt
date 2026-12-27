@@ -1,0 +1,8 @@
+streamlit>=1.55
+langgraph>=1.0
+langgraph-checkpoint-sqlite>=3.0
+scikit-learn>=1.5
+numpy
+pandas
+altair
+pyyaml

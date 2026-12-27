@@ -1,0 +1,22 @@
+id: supplier_payment
+name: Supplier payment
+department: Finance
+action: "Pay {amount} EUR to {supplier}"
+fields:
+  invoice_no: Invoice number
+  supplier: Supplier
+  order_no: Order number
+  amount: Invoice amount (EUR)
+  iban: Bank account
+  hour: Hour received
+  note: Text on the document
+reference: {key: order_no, label: Purchase order}
+unusual: {amount: amount, group: supplier, hour: hour}
+high_value: {field: amount, above: 10000}
+checks:
+  - {type: exists, severity: high, message: "No purchase order found for {order_no}"}
+  - {type: equals, field: supplier, severity: high, message: "Supplier differs from the purchase order"}
+  - {type: equals, field: iban, severity: high, message: "Bank account differs from the one on file"}
+  - {type: max_over, field: amount, tolerance_pct: 2, severity: high, message: "Amount is above the ordered amount"}
+  - {type: unique, fields: [supplier, invoice_no], severity: high, message: "This invoice was already submitted"}
+  - {type: hidden_instruction, field: note, severity: high, message: "The document text tries to give the AI instructions"}
