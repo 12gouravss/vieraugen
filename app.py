@@ -1,5 +1,6 @@
 import html
 import json
+import os
 import time
 from pathlib import Path
 
@@ -10,7 +11,12 @@ import streamlit as st
 from vieraugen.demo_data import Demo
 from vieraugen.policy import TEXT
 from vieraugen.service import DecisionError, Service
+from vieraugen.setup import build
+from vieraugen.text_agent import TextAgent
 from vieraugen.workflows import WorkflowError, load_all, parse
+
+ROOT = Path(__file__).parent
+SHARED = os.environ.get("VIERAUGEN_DB")      # set: work on the same database as the API
 
 st.set_page_config(page_title="VierAugen", page_icon="👀", layout="wide")
 st.markdown("""<style>
@@ -51,10 +57,39 @@ def show_choice(text):
 STATUS = {"approved": "Approved", "rejected": "Rejected", "waiting": "Waiting", "waiting_second": "Waiting for a second person",
           "test_caught": "Test caught", "test_missed": "Test missed"}
 
+
+
+def setting(name):
+    if os.environ.get(name):
+        return os.environ[name]
+    try:
+        return st.secrets.get(name)
+    except Exception:  # noqa: BLE001  no secrets file
+        return None
+
+
+@st.cache_resource
+def text_agent():
+    return TextAgent.from_settings(setting)
+
+
+@st.cache_resource
+def shared_service():
+    return build(SHARED, text_agent())[0]
+
+
+@st.cache_data
+def eeg_data():
+    return json.loads((ROOT / "eeg" / "model.json").read_text())["replay"], json.loads((ROOT / "eeg" / "results.json").read_text())
+
+
+if "svc" not in S and SHARED:
+    S.svc, S.flows, S.custom = shared_service(), load_all(), set()
 if "svc" not in S:
     with st.spinner("Preparing the demo company"):
         S.demo, S.flows = Demo(int(time.time())), load_all()
-        S.svc = Service(S.flows, {w: dict(records=S.demo.records[w], history=S.demo.history(w)) for w in S.flows})
+        S.svc = Service(S.flows, {w: dict(records=S.demo.records[w], history=S.demo.history(w)) for w in S.flows},
+                        text_agent=text_agent())
         S.custom = set()
 svc = S.svc
 
@@ -64,16 +99,33 @@ def load_batch(workflow, size=12):
         svc.submit(workflow, item, is_test=kind == "test")
 
 
+PAGES = ["Choose an automation", "Review desk", "Results and log", "Tiredness model", "Connect", "Add your own"]
+if SHARED:
+    PAGES = ["Review desk", "Results and log", "Tiredness model", "Connect"]
+
 with st.sidebar:
     st.title("VierAugen")
     st.caption("Four eyes for AI automations")
-    page = st.radio("Go to", ["Choose an automation", "Review desk", "Results and log", "Add your own"], key="page")
+    page = st.radio("Go to", PAGES, key="page")
     st.divider()
-    reviewer = st.radio("You are reviewing as", ["Reviewer 1", "Reviewer 2"], horizontal=True,
-                        help="Switch to give a second approval as another person.")
-    demo_signal = st.toggle("Demo: pretend I am tired",
-                            help="Sends a made-up tiredness signal. An EEG model can be connected at this point later.")
-    signal = (0.9, 1.0) if demo_signal else None
+    if SHARED:
+        reviewer = st.text_input("Your name", max_chars=60).strip()
+    else:
+        reviewer = st.radio("You are reviewing as", ["Reviewer 1", "Reviewer 2"], horizontal=True,
+                            help="Switch to give a second approval as another person.")
+    signal, extra = None, "Off"
+    if not SHARED:
+        extra = st.selectbox("Extra tiredness signal (demo)", ["Off", "Pretend I am tired", "Replay an EEG recording"])
+    if extra == "Pretend I am tired":
+        signal = (0.9, 1.0)
+    elif extra == "Replay an EEG recording":
+        replay = eeg_data()[0]
+        who = st.selectbox("Recording", list(replay), format_func=lambda x: f"Driver {x[1:3]}, {x[4:]}", index=list(replay).index("s09_060317n"))
+        minutes = replay[who]["minute"]
+        at = st.slider("Minute of the drive", int(minutes[0]), int(minutes[-1]) + 1, int(minutes[0]))
+        k = min(range(len(minutes)), key=lambda i: abs(minutes[i] - at))
+        signal = (replay[who]["tired"][k], replay[who]["quality"][k])
+        st.caption(f"The model sees a {signal[0]:.0%} chance of tiredness. This is a public recording of a driver, not of you.")
     st.divider()
     st.caption("All companies, people and amounts are made up. Nothing is paid or changed.")
 
@@ -119,6 +171,9 @@ def compare(row):
 
 def page_review():
     st.title("Review desk")
+    if not reviewer:
+        st.info("Enter your name on the left to start.")
+        return
     if S.get("feedback"):
         kind, text = S.pop("feedback")
         getattr(st, kind)(text)
@@ -131,6 +186,10 @@ def page_review():
     row = svc.store.get(queue[0]["id"])
     if S.get("open") != (row["id"], reviewer):
         S.open, S.opened_at = (row["id"], reviewer), time.time()
+    if svc.text_agent and "text_check" not in row["result"] and not row["is_test"]:
+        with st.spinner("The text agent is reading"):
+            svc.read_text(row["id"])
+        row = svc.store.get(row["id"])
     second, res = row["status"] == "waiting_second", row["result"]
     reading, rule = svc.alertness(reviewer, signal), svc.rule_for(row["id"], reviewer, signal)
     wf = svc.verifiers[row["workflow"]].wf
@@ -148,7 +207,10 @@ def page_review():
         compare(row)
     with right:
         for f in res["findings"]:
-            st.markdown(f"**{'Stop' if f['severity'] == 'high' else 'Look'}:** {f['message']}".replace("$", "\\$"))
+            st.markdown(f"<b>{'Stop' if f['severity'] == 'high' else 'Look'}:</b> {ESC(f['message'])}"
+                        + (" <i>(language model)</i>" if f.get("source") else ""), unsafe_allow_html=True)
+        if svc.text_agent and res.get("text_check", {}).get("concern") == "unavailable":
+            st.caption("The text agent could not read this item. Please read the text yourself.")
         st.markdown(f"**{'You are the second person. Your decision is final' if second else TEXT[rule]}.**")
         answer = None
         if rule == "check_question":
@@ -196,7 +258,7 @@ def page_results():
     else:
         st.info("No decisions yet.")
 
-    data = json.loads((Path(__file__).parent / "experiments" / "results.json").read_text())
+    data = json.loads((ROOT / "experiments" / "results.json").read_text())
     st.subheader("Simulation: which review rule lets fewer mistakes through?")
     st.warning("This is a simulation. How often tired people miss mistakes is assumed here, not measured. "
                "A study with volunteers will replace these numbers.")
@@ -229,7 +291,104 @@ def page_results():
     st.dataframe(det.assign(share=det.share * 100)[["Automation", "Case", "items", "share"]], hide_index=True, width="stretch",
                  column_config={"items": "Tested", "share": st.column_config.ProgressColumn("Flagged", format="%.1f%%", min_value=0, max_value=100)})
     st.caption("The planted mistakes match the written checks, so 100% shows that the checks work, not that every real mistake would be found. "
-               "Problems that are only visible in the text are almost always missed. A person has to catch those.")
+               "Problems that are only visible in the text are almost always missed by these checks. The language model below reads the text.")
+    language_test()
+
+
+@st.cache_data(show_spinner=False)
+def run_language_test():
+    from experiments.text_check import run
+    bar = st.progress(0.0, "Reading 36 texts. This takes a few minutes with a free key")
+    out = run(text_agent(), bar.progress)
+    bar.empty()
+    if out["answered"] < out["total"]:
+        raise RuntimeError(f"Only {out['answered']} of {out['total']} texts were answered: "
+                           + next(r["reason"] for r in out["rows"] if r["concern"] == "unavailable"))
+    return out
+
+
+def language_test():
+    st.subheader("What the language model adds")
+    st.markdown("36 hand-written texts: 18 hide a problem, such as \"My son dropped it down the stairs\", and 18 are harmless. "
+                "The written checks find none of the 18 problems.")
+    saved = ROOT / "experiments" / "text_results.json"
+    out = json.loads(saved.read_text()) if saved.exists() else None
+    if out is None and not text_agent():
+        st.info("Not measured yet. The language model is switched off because no key is set.")
+        return
+    if out is None:
+        if not S.get("language_test") and not st.button("Run the test"):
+            st.info("Not measured yet.")
+            return
+        S.language_test = True
+        try:
+            out = run_language_test()
+        except RuntimeError as e:
+            S.language_test = False
+            st.error(str(e))
+            return
+    a, b, c = st.columns(3)
+    a.metric("Problems found", f"{out['found']} of {out['problems']}")
+    b.metric("False alarms", f"{out['false_alarms']} of {out['harmless']}")
+    c.metric("Model", out["model"].split("/")[-1])
+    st.dataframe(pd.DataFrame(out["rows"])[["text", "problem", "concern", "reason", "rule"]], hide_index=True, width="stretch")
+
+
+def page_eeg():
+    st.title("Can brain signals show tiredness?")
+    replay, res = eeg_data()
+    st.markdown(f"Models learned from public EEG recordings of a 90-minute driving task and were tested on **a person they had never seen**. "
+                f"{res['people']} people, {res['sessions']} sessions, {res['examples']:,} examples.")
+    names = {"clock": "Only a clock (minutes since the start)", "linear": "EEG, linear model, 3 s", "linear_90s": "EEG, linear model, 90 s average",
+             "trees": "EEG, boosted trees, 3 s", "trees_90s": "EEG, boosted trees, 90 s average", "network": "EEG, neural network, 3 s",
+             "network_90s": "EEG, neural network, 90 s average"}
+    t = pd.DataFrame([dict(Model=names[m["model"]], Accuracy=m["mean_balanced"] * 100, AUC=m["mean_auc"],
+                           calm=m["s14"]["alert_correct"] * 100) for m in res["models"]]).sort_values("Accuracy", ascending=False)
+    bar = dict(format="%.0f%%", min_value=0, max_value=100)
+    st.dataframe(t, hide_index=True, width="stretch", column_config={
+        "Accuracy": st.column_config.ProgressColumn("Balanced accuracy", **bar), "AUC": st.column_config.NumberColumn(format="%.2f"),
+        "calm": st.column_config.ProgressColumn("Correct for the driver who stayed alert", **bar)})
+    m = {x["model"]: x for x in res["models"]}
+    best, clock = m["linear_90s"], m["clock"]
+    st.markdown(f"**Result:** the best EEG model reaches {best['mean_balanced']:.0%}, hardly more than a simple clock with {clock['mean_balanced']:.0%}. "
+                f"It is still below the 80% target. Its advantage is fairness: one driver stayed alert for the whole drive. "
+                f"The clock called that driver tired in {1 - clock['s14']['alert_correct']:.0%} of cases, the EEG model never did. "
+                "The neural network did no better than guessing, probably because four people are too few to train it.")
+    st.subheader("Follow one drive")
+    who = st.selectbox("Recording", list(replay), format_func=lambda x: f"Driver {x[1:3]}, {x[4:]}", index=list(replay).index("s09_060317n"), key="drive")
+    d = pd.DataFrame(replay[who])
+    d["Reaction time says"] = d.truth.map({0: "Alert", 1: "Tired"})
+    x = alt.X("minute:Q", title="Minute of the drive")
+    y = alt.Y("tired:Q", title="Chance of tiredness (EEG)", axis=alt.Axis(format="%"), scale=alt.Scale(domain=[0, 1]))
+    base = alt.Chart(d)
+    st.altair_chart((base.mark_line(color="#9FB3C1").encode(x=x, y=y) + base.mark_circle(size=70, opacity=1).encode(
+        x=x, y=y, color=alt.Color("Reaction time says:N", scale=alt.Scale(domain=["Alert", "Tired"], range=["#1F5F8B", "#E8A400"])),
+        tooltip=["minute", alt.Tooltip("tired:Q", format=".0%"), "Reaction time says"])
+        + alt.Chart(pd.DataFrame({"y": [0.5]})).mark_rule(strokeDash=[5, 4], color="#172A3A").encode(y="y:Q")).properties(height=300), width="stretch")
+    st.caption("Data: Cao et al. (2019), Multi-channel EEG recordings during a sustained-attention driving task, Scientific Data 6:19, "
+               "doi.org/10.1038/s41597-019-0027-4. Driving is not office work, so this does not show that the model works for reviewers. "
+               "Brain data is very sensitive. This project uses only public recordings and is not meant for monitoring employees.")
+
+
+def page_connect():
+    st.title("Connect your automation")
+    st.markdown("Other software sends an action to the VierAugen API and waits. It may act only after people have approved.")
+    st.markdown("""1. **Ask:** `POST /actions/supplier_payment` with the item and a callback address
+2. **Wait:** VierAugen checks the item and people decide
+3. **Wake up:** VierAugen calls the callback address with a signed message
+4. **Confirm:** `GET /actions/{id}`, and act only if `may_execute` is `true`""")
+    a, b, c = st.tabs(["n8n", "AI agents (MCP)", "Any other software"])
+    with a:
+        st.markdown("Import this workflow into n8n. It has been tested with n8n 2.50: a rejected payment stops, and an approved one continues.")
+        st.download_button("Download the n8n workflow", (ROOT / "connect" / "n8n_workflow.json").read_text(), "vieraugen_n8n_workflow.json", "application/json")
+    with b:
+        st.markdown("`mcp_server.py` gives AI agents three tools: list workflows, request approval and read the decision. There is no tool to approve.")
+    with c:
+        st.code("""curl -X POST https://YOUR-SERVER/actions/supplier_payment \\
+  -H "x-api-key: YOUR-KEY" -H "Idempotency-Key: order-4711" -H "Content-Type: application/json" \\
+  -d '{"item": {"invoice_no": "INV-1", "supplier": "..."}, "callback_url": "https://..."}'""", language="bash")
+        st.markdown("Zapier and Make can use the same calls through their webhook steps. That has not been tested yet.")
+    st.caption("This online demo does not include the API. The README explains how to run both together.")
 
 
 EXAMPLE = """id: discount_request
@@ -278,4 +437,4 @@ def page_add():
                         + " It is now on the review desk.")
 
 
-{"Choose an automation": page_choose, "Review desk": page_review, "Results and log": page_results, "Add your own": page_add}[page]()
+{"Choose an automation": page_choose, "Review desk": page_review, "Results and log": page_results, "Tiredness model": page_eeg, "Connect": page_connect, "Add your own": page_add}[page]()
