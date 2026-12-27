@@ -95,3 +95,11 @@ def test_daily_limit():
     ("access_request", "last working day is Friday", "ACC-2"), ("access_request", "we share one login", "ACC-3")])
 def test_policy_search(workflow, question, rule):
     assert rule in [d["id"] for d in PolicySearch(workflow).search(question)]
+
+
+@pytest.mark.parametrize("text", ['{"concern": "stop", "reason": "r", "quote": "still missing", "rule": "PAY-1"}',
+                                  '<tool_call>{"name": "report", "arguments": {"concern": "stop", "reason": "r", "quote": "still missing", "rule": "PAY-1"}}</tool_call>'])
+def test_report_written_as_text_is_understood(text):
+    plain = httpx.Response(200, json={"choices": [{"message": {"role": "assistant", "content": text}}]})
+    out = agent(plain).check(FLOW, item(note="Boxes are still missing.")[1])
+    assert (out["concern"], out["rule"]) == ("stop", "PAY-1")

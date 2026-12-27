@@ -110,6 +110,9 @@ class TextAgent:
             m = self._ask(messages, n == self.max_steps - 1)
             calls = m.get("tool_calls") or []
             if not calls:
+                written = self._written_report(m.get("content"))
+                if written:
+                    return {**self._validated(written, text, {d["id"] for d in search.docs}), "steps": steps}
                 messages += [{"role": "assistant", "content": m.get("content") or ""},
                              {"role": "user", "content": "Finish by calling report."}]
                 continue
@@ -129,6 +132,18 @@ class TextAgent:
                           "earlier_requests": lambda: list(earlier)[-5:]}.get(name, lambda: "unknown tool")()
                 messages.append({"role": "tool", "tool_call_id": c.get("id", ""), "content": json.dumps(answer, ensure_ascii=False)[:4000]})
         raise Unavailable("no result after the allowed steps")
+
+    @staticmethod
+    def _written_report(content):
+        """Small local models sometimes write the report as JSON text instead of calling the tool."""
+        content = str(content or "")
+        try:
+            data = json.loads(content[content.index("{"):content.rindex("}") + 1])
+        except ValueError:
+            return None
+        if isinstance(data, dict) and isinstance(data.get("arguments"), dict):
+            data = data["arguments"] if data.get("name") == "report" else {}
+        return data if isinstance(data, dict) and "concern" in data else None
 
     @staticmethod
     def _validated(args, text, rules):

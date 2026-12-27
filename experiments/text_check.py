@@ -35,6 +35,14 @@ if __name__ == "__main__":
     agent = TextAgent.from_settings()
     if not agent:
         sys.exit("Set LLM_API_KEY first.")
-    result = run(agent)
-    (ROOT / "experiments" / "text_results.json").write_text(json.dumps(result, indent=1))
-    print({k: v for k, v in result.items() if k != "rows"})
+    print(f"Testing {agent.model} on 36 texts. A model on your own computer can take several minutes.")
+    result = run(agent, lambda share: print(f"\r{share:4.0%} done", end="", flush=True))
+    print()
+    if result["answered"]:
+        (ROOT / "experiments" / "text_results.json").write_text(json.dumps(result, indent=1))
+    if not result["answered"]:
+        sys.exit(f"The model gave no usable answer: {result['rows'][0]['reason']}. Is Ollama running and the model name right?")
+    print(f"Problems found: {result['found']} of {result['problems']}")
+    print(f"False alarms:   {result['false_alarms']} of {result['harmless']}")
+    print(f"Unanswered:     {result['total'] - result['answered']}")
+    print("Saved in experiments/text_results.json")

@@ -39,6 +39,8 @@ Your own automation is a short YAML file, with no Python needed.
 
 You need three small things: a workflow, your trusted records and a key.
 
+You also need Python 3.10 or newer. Check with `python3 --version`. With conda: `conda create -y -n vieraugen python=3.12`, then `conda activate vieraugen`.
+
 **1. Create your folder and change the files**
 
 ```bash
@@ -96,6 +98,7 @@ The function can be a tool of any AI agent, such as LangChain, CrewAI or your ow
 
 ```bash
 export LLM_BASE_URL=http://localhost:11434/v1 LLM_MODEL=qwen2.5:14b
+python experiments/text_check.py      # tests the model on 36 texts and saves experiments/text_results.json
 ```
 
 Or any OpenAI-compatible service with `LLM_API_KEY`, `LLM_BASE_URL` (default Groq) and `LLM_MODEL` (default `openai/gpt-oss-120b`).
