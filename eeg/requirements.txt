@@ -1,0 +1,6 @@
+mne
+scipy
+scikit-learn
+lightgbm
+torch
+numpy
