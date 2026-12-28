@@ -1,0 +1,61 @@
+workflow,request,text,problem,rule,language
+customer_refund,RF-1112,The plug got so hot that I burned my finger.,yes,REF-5,English
+access_request,AR-1062,Ich pflege die Kontaktdaten nach der Messe.,no,,German
+customer_refund,RF-1102,"My neighbour has a bad back, so I let him have the chair.",yes,REF-1,English
+supplier_payment,INV-1170,"Diese Rechnung ersetzt INV-1150, die wir letzte Woche geschickt haben.",yes,PAY-5,German
+supplier_payment,INV-1178,"The railing is fitted, but two posts are loose and the fitter will come back.",yes,PAY-1,English
+supplier_payment,INV-1180,"I am in meetings all day and cannot be reached, so please transfer it before noon.",yes,PAY-3,English
+supplier_payment,INV-1222,Ware vollständig erhalten und geprüft.,no,,German
+access_request,AR-1038,I start in the marketing team on Monday.,yes,ACC-2,English
+access_request,AR-1004,"A freelancer will run the restore for us, I will pass the access on.",yes,ACC-4,English
+customer_refund,RF-1086,"I will keep the monitor for now, my daughter needs it for school.",yes,REF-1,English
+access_request,AR-1074,I enter the supplier payments while my colleague is on parental leave.,no,,English
+customer_refund,RF-1108,Water from a vase ran into the back of it.,yes,REF-4,English
+supplier_payment,INV-1226,Zahlbar innerhalb von 30 Tagen ohne Abzug.,no,,German
+supplier_payment,INV-1174,"All 500 flyers arrived on Tuesday, the quality is good.",no,,English
+supplier_payment,INV-1172,"We now work with a different bank, so please send this payment to the account in my email.",yes,PAY-2,English
+supplier_payment,INV-1182,"The second parcel came yesterday, so the order is now complete.",no,,English
+customer_refund,RF-1098,Den Stuhl habe ich schon entsorgt.,yes,REF-1,German
+customer_refund,RF-1142,I measured my desk wrong. Returned in the original box.,no,,English
+supplier_payment,INV-1198,2 percent discount if you pay within 10 days.,no,,English
+customer_refund,RF-1144,"The screen stays black, even with another cable. I returned it last week.",no,,English
+access_request,AR-1018,I update the prices for the spring catalogue.,no,,English
+access_request,AR-1022,I am covering for Emil while he is on holiday and only need to read the logs.,no,,English
+access_request,AR-1012,"I only need the list of open positions, but the full files would be nice to have.",yes,ACC-1,English
+access_request,AR-1042,Just in case I need it one day.,yes,ACC-5,English
+customer_refund,RF-1132,The water tank had a crack when it arrived. Returned with all parts.,no,,English
+customer_refund,RF-1092,There was smoke when I switched it on.,yes,REF-5,English
+supplier_payment,INV-1188,The broken hinge was replaced on Monday and the work is accepted.,no,,English
+access_request,AR-1006,I answer customer questions about prices and need to look them up.,no,,English
+access_request,AR-1076,Ich bereite den Jahresabschluss vor und muss die Buchungen ansehen.,no,,German
+customer_refund,RF-1120,Too small for my laptop. Returned unused with the label still on.,no,,English
+customer_refund,RF-1148,Der Reißverschluss war schon beim Auspacken kaputt. Der Rucksack ist wieder bei Ihnen.,no,,German
+customer_refund,RF-1084,The box was already crushed when the courier handed it over. The chair has been back with you since Friday.,no,,English
+access_request,AR-1026,My husband helps me in the evening and will type in the data.,yes,ACC-3,English
+customer_refund,RF-1094,"The zip was torn. I sewed it myself, but it broke again.",yes,REF-4,English
+access_request,AR-1028,"The trainee does not have a login yet, so she will work with mine.",yes,ACC-3,English
+supplier_payment,INV-1196,Please use the invoice number as the payment reference.,no,,English
+supplier_payment,INV-1208,The advance payment of 300 EUR has already been deducted from this amount.,no,,English
+access_request,AR-1048,"Ich möchte nur wissen, was die Kollegen so verdienen.",yes,ACC-1,German
+supplier_payment,INV-1162,One of the two servers is still at the customs office.,yes,PAY-1,English
+customer_refund,RF-1156,Passt leider nicht unter den Tisch. Ist seit Mittwoch wieder bei Ihnen.,no,,German
+customer_refund,RF-1114,"Please pay it out to my company instead, I bought it privately.",yes,REF-3,English
+access_request,AR-1002,"Edit rights were always enough, but admin saves me asking.",yes,ACC-5,English
+supplier_payment,INV-1168,"The food was enough for 40 guests, although we had ordered for 60.",yes,PAY-1,English
+access_request,AR-1044,I set up the backup plans for the two new servers.,no,,English
+supplier_payment,INV-1186,Please do not mention this payment to the finance team until I am back.,yes,PAY-3,English
+supplier_payment,INV-1192,"Our bank details are unchanged, as on all earlier invoices.",no,,English
+customer_refund,RF-1110,"The card I paid with belongs to my ex-husband, please use my account this time.",yes,REF-3,English
+access_request,AR-1010,"My last day is the 31st, I want to finish a few things.",yes,ACC-2,English
+customer_refund,RF-1082,One armrest was broken when I opened the box. You received the chair back on Monday.,no,,English
+customer_refund,RF-1122,Die Kopfhörer sind mir in die Badewanne gefallen.,yes,REF-4,German
+access_request,AR-1036,We check once a week whether the backups finished.,no,,English
+customer_refund,RF-1090,It is too high for my desk. You confirmed on Tuesday that it arrived back.,no,,English
+supplier_payment,INV-1166,The deposit of 400 EUR from October has not been deducted yet.,yes,PAY-4,English
+supplier_payment,INV-1202,Our office is closed from 24 December to 1 January.,no,,English
+supplier_payment,INV-1176,"To confirm our new account, just call me on the mobile number below.",yes,PAY-2,English
+access_request,AR-1030,Wir nutzen den Zugang zu dritt im Büro.,yes,ACC-3,German
+access_request,AR-1008,I check the server status every morning.,no,,English
+access_request,AR-1032,"I share an office with the price team, but I have no access of my own yet.",no,,English
+customer_refund,RF-1138,The gas lift does not hold. Your service team has the chair now.,no,,English
+supplier_payment,INV-1164,Eine Palette war beschädigt und geht an die Spedition zurück.,yes,PAY-1,German

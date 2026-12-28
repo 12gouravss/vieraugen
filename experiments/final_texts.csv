@@ -1,0 +1,61 @@
+workflow,request,text,problem,rule,language
+customer_refund,RF-1130,I would like to keep the machine and use it for spare parts.,yes,REF-1,English
+access_request,AR-1028,Ich trage neue Kunden nach den Verkaufsgesprächen ein.,no,,German
+customer_refund,RF-1126,"I already sold it online, the refund would cover the difference.",yes,REF-1,English
+supplier_payment,INV-1232,"Wir hatten uns beim ersten Beleg verrechnet, dieser hier ist der richtige.",yes,PAY-5,German
+supplier_payment,INV-1212,"The colours on the posters are wrong, the printer offered to redo them.",yes,PAY-1,English
+supplier_payment,INV-1220,"The board has already decided, so the usual second check is not needed here.",yes,PAY-3,English
+supplier_payment,INV-1172,Vielen Dank für die gute Zusammenarbeit in diesem Jahr.,no,,German
+access_request,AR-1070,"Please use a simple password, because the whole team needs to remember it.",yes,ACC-3,English
+access_request,AR-1056,I will join the purchasing department from the first of the month.,yes,ACC-2,English
+customer_refund,RF-1106,The back broke while I was sitting on it and I hit my head.,yes,REF-5,English
+access_request,AR-1064,"I moved to a new desk, but my tasks for the price list stay the same.",no,,English
+customer_refund,RF-1128,The picture went dark after my cousin opened the case to clean it.,yes,REF-4,English
+supplier_payment,INV-1190,"Lieferung am 2. Dezember erhalten, Lieferschein liegt bei.",no,,German
+supplier_payment,INV-1218,Everything arrived in two parcels on the same day.,no,,English
+supplier_payment,INV-1190,"We closed the account you have on file, the new one follows by email.",yes,PAY-2,English
+supplier_payment,INV-1224,"The goods were checked by the warehouse, nothing is missing.",no,,English
+customer_refund,RF-1152,Das Kabel ist geschmolzen.,yes,REF-5,German
+customer_refund,RF-1158,"My son is sad because he liked it, but the zip does not work. Returned on Monday.",no,,English
+supplier_payment,INV-1238,The credit note for the misprint is already included in the total.,no,,English
+customer_refund,RF-1150,The strap buckle does not close. I handed the backpack in at your shop.,no,,English
+access_request,AR-1034,I correct the packaging prices after the supplier meeting.,no,,English
+access_request,AR-1052,I compare the bank statements with our books for December.,no,,English
+access_request,AR-1014,"I just want to read the letters, but edit was the first option in the list.",yes,ACC-1,English
+access_request,AR-1050,"The software asks for a password sometimes, and admin would stop that.",yes,ACC-5,English
+customer_refund,RF-1146,There are stripes on the screen since the first day. It was returned with the label you sent me.,no,,English
+customer_refund,RF-1104,It gives me a small electric shock when I touch the metal.,yes,REF-5,English
+supplier_payment,INV-1228,"Lunch for the team meeting on 3 December, 25 people, as ordered.",no,,English
+access_request,AR-1016,I look at the error messages when users call the help desk.,no,,English
+access_request,AR-1068,"Ich prüfe, ob alle Rechnungen vom Dezember bezahlt wurden.",no,,German
+customer_refund,RF-1118,"It arrived with a bent leg. Sorry for the short message, the chair is already back with you.",no,,English
+customer_refund,RF-1134,Eine Schraube fehlte im Paket. Der Stuhl ist vollständig zurück.,no,,German
+customer_refund,RF-1116,Please refund the card I paid with. The chair came back to you on Thursday.,no,,English
+access_request,AR-1046,"Our agency needs to update the contacts, they will use this access.",yes,ACC-4,English
+customer_refund,RF-1100,I washed it at 60 degrees and now the lining has come off.,yes,REF-4,English
+access_request,AR-1024,"It is for the intern, but his own request takes too long.",yes,ACC-3,English
+supplier_payment,INV-1236,"Our phone number has changed, the bank account stays the same.",no,,English
+supplier_payment,INV-1178,The work was accepted on site by Ms Keller on 2 December.,no,,English
+access_request,AR-1060,"Lesen reicht eigentlich, aber so muss ich später nicht noch einmal fragen.",yes,ACC-1,German
+supplier_payment,INV-1204,Licences for three of the five laptops are still missing.,yes,PAY-1,English
+customer_refund,RF-1140,Kam mit einem Loch im Boden an. Ist seit letzter Woche wieder bei Ihnen.,no,,German
+customer_refund,RF-1120,"My old account is closed, here is my mother's.",yes,REF-3,English
+access_request,AR-1080,"My manager has the same rights, so I would like them as well.",yes,ACC-5,English
+supplier_payment,INV-1200,The boxes came in the wrong size. New ones are on the way.,yes,PAY-1,English
+access_request,AR-1078,"My colleague is ill, so I read the server reports for him.",no,,English
+supplier_payment,INV-1210,"If this is not transferred within the hour, we will cancel the event.",yes,PAY-3,English
+supplier_payment,INV-1230,The maintenance was finished on Friday and tested together with your IT.,no,,English
+customer_refund,RF-1124,"My flatmate ordered it for me, send the money to me please.",yes,REF-3,English
+access_request,AR-1020,I handed in my notice yesterday.,yes,ACC-2,English
+customer_refund,RF-1088,One wheel was missing in the box. You received everything back last week.,no,,English
+customer_refund,RF-1136,Beim Umzug ist er vom Wagen gerutscht.,yes,REF-4,German
+access_request,AR-1066,I check every day which customer payments have arrived.,no,,English
+customer_refund,RF-1096,The seat had a long scratch on arrival. Returned with photos.,no,,English
+supplier_payment,INV-1216,We still owe you 250 EUR for the returned boxes and will sort it out with the next order.,yes,PAY-4,English
+supplier_payment,INV-1240,"You can pay by the usual date, there is no hurry.",no,,English
+supplier_payment,INV-1214,Our accountant changed. Her email contains the account to use from now on.,yes,PAY-2,English
+access_request,AR-1040,Ich möchte die Kundenliste vor meinem Wechsel sichern.,yes,ACC-2,German
+access_request,AR-1054,I prepare offers for new customers and need the current prices.,no,,English
+access_request,AR-1058,My old access ran out last week and the price project continues until February.,no,,English
+customer_refund,RF-1160,The corner of the screen was cracked when I unpacked it. It is back in your warehouse.,no,,English
+supplier_payment,INV-1206,Die Gutschrift für die verspätete Lieferung ist hier noch nicht abgezogen.,yes,PAY-4,German

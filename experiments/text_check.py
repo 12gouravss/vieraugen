@@ -3,7 +3,8 @@
 Needs LLM_API_KEY, or LLM_BASE_URL for a model on your own computer.
 --retry repeats only the texts that got no answer last time. Answers that exist are never asked again.
 The texts were written before the first run and are not used in the prompt.
---cases FILE.csv tests other texts. Columns: workflow, text, problem (yes or no). Saved next to the file as FILE_results.json.
+--cases FILE.csv tests other texts. Columns: workflow, text, problem (yes or no),
+and if wanted request (number of the demo request it belongs to) and language. Saved next to the file as FILE_results.json.
 """
 import csv
 import json
@@ -24,7 +25,28 @@ def read_cases(path):
         workflow, text, problem = ((r.get(k) or "").strip() for k in ("workflow", "text", "problem"))
         if workflow not in ("supplier_payment", "customer_refund", "access_request") or not text or problem.lower() not in ("yes", "no"):
             sys.exit(f"Line {n}: needs a known workflow, a text, and yes or no for problem.")
-        out.append(dict(workflow=workflow, text=text, problem=problem.lower() == "yes"))
+        out.append(dict(workflow=workflow, text=text, problem=problem.lower() == "yes",
+                        **{k: r[k].strip() for k in ("request", "language") if (r.get(k) or "").strip()}))
+    return out
+
+
+def request_for(samples, case, n):
+    """The demo request that a text belongs to. Without a number, the next one in the list is used."""
+    if "request" not in case:
+        return samples[case["workflow"]][n % 40]
+    return next(i for i in samples[case["workflow"]] if case["request"] in i.values())
+
+
+def groups(rows):
+    """Counts per workflow and language, to see where the mistakes are."""
+    out = {}
+    for r in rows:
+        for name in (r["workflow"], r.get("language")):
+            if name and r["concern"] != "unavailable":
+                g = out.setdefault(name, dict(problems=0, found=0, harmless=0, false_alarms=0))
+                warned = r["concern"] in ("ask", "stop")
+                g["problems" if r["problem"] else "harmless"] += 1
+                g["found" if r["problem"] else "false_alarms"] += warned
     return out
 
 
@@ -39,7 +61,7 @@ def run(agent, progress=lambda share: None, before=None, cases=None):
             progress((n + 1) / len(cases))
             continue
         verifier = svc.verifiers[case["workflow"]]
-        item = {**samples[case["workflow"]][n % 40], "note": case["text"]}
+        item = {**request_for(samples, case, n), "note": case["text"]}
         rules_only = bool(verifier.verify(item)["findings"])
         try:
             out = agent.check(verifier.wf, item, verifier.record_for(item))
@@ -78,5 +100,7 @@ if __name__ == "__main__":
         sys.exit(f"The model gave no usable answer: {result['rows'][0]['reason']}. Is Ollama running and the model name right?")
     print(f"Problems found: {result['found']} of {result['problems']}   (without the second look: {result['found_first_look']})")
     print(f"False alarms:   {result['false_alarms']} of {result['harmless']}   (without the second look: {result['false_alarms_first_look']})")
+    for name, g in groups(result["rows"]).items():
+        print(f"  {name}: {g['found']} of {g['problems']} problems, {g['false_alarms']} of {g['harmless']} false alarms")
     print(f"Unanswered:     {result['total'] - result['answered']}")
     print(f"Saved in {path}")

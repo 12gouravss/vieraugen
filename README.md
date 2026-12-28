@@ -215,6 +215,7 @@ Below about 80% accuracy, the simple high-risk rule is better. The EEG model is 
 
 ## Next steps
 
+- Reduce false alarms with `experiments/practice_texts.csv`, then test once with `experiments/final_texts.csv` (60 texts each, written with the help of AI, some in German)
 - Try it next to the normal process of a small company, with real e-invoices and requests
 - Study with volunteers to replace the assumed numbers
 

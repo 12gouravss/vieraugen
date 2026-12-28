@@ -216,3 +216,14 @@ def test_a_hint_is_not_counted_as_a_warning():
     cases = [dict(workflow="supplier_payment", text="Includes the agreed discount.", problem=p) for p in (True, False)]
     out = run(agent(DISCOUNT, says(verdict="right"), DISCOUNT, says(verdict="wrong"), second=True), cases=cases)
     assert (out["found"], out["false_alarms"], out["found_first_look"], out["false_alarms_first_look"]) == (1, 0, 1, 1)
+
+
+@pytest.mark.parametrize("name", ["practice_texts", "final_texts"])
+def test_text_files_fit_their_requests(name):
+    from experiments.text_check import groups, read_cases, run
+    from vieraugen.workflows import ROOT
+    cases = read_cases(ROOT / "experiments" / f"{name}.csv")
+    assert len(cases) == 60 and sum(c["problem"] for c in cases) == 30
+    out = run(agent(*[answer("report", concern="none", reason="", quote="", rule="")] * 60), cases=cases)
+    assert out["answered"] == 60 and not any(r["rules_only"] for r in out["rows"])
+    assert groups(out["rows"])["German"] == dict(problems=6, found=0, harmless=6, false_alarms=0)

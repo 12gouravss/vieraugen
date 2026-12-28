@@ -9,6 +9,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
+from experiments.text_check import request_for           # noqa: E402
 from vieraugen.setup import build                       # noqa: E402
 from vieraugen.text_agent import TextAgent, Unavailable  # noqa: E402
 
@@ -18,7 +19,7 @@ def run(agent, results, progress=lambda share: None):
     rows, flagged = [], []
     for name, result in results:
         for n, r in enumerate(result["rows"]):
-            row = {**r, "test": name, "item": {**samples[r["workflow"]][n % 40], "note": r["text"]}}
+            row = {**r, "test": name, "item": {**request_for(samples, r, n), "note": r["text"]}}
             rows.append(row)
             if r["concern"] in ("ask", "stop"):
                 flagged.append(row)
