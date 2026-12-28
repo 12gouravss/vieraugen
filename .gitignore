@@ -8,3 +8,4 @@ __pycache__/
 *.npz
 build/
 *.egg-info/
+experiments/second_look_results.json

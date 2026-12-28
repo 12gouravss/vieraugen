@@ -45,13 +45,15 @@ def run(agent, progress=lambda share: None, before=None, cases=None):
             out = agent.check(verifier.wf, item, verifier.record_for(item))
         except Unavailable as e:
             out = dict(concern="unavailable", reason=str(e))
-        rows.append({**case, "rules_only": rules_only, "concern": out["concern"], "reason": out.get("reason", ""), "rule": out.get("rule", ""), **({"second_run": True} if before else {})})
+        rows.append({**case, "rules_only": rules_only, "concern": out["concern"], "reason": out.get("reason", ""), "rule": out.get("rule", ""),
+                     **({"second_look": out["second_look"]} if "second_look" in out else {}), **({"second_run": True} if before else {})})
         progress((n + 1) / len(cases))
     done = [r for r in rows if r["concern"] != "unavailable"]
     bad, good = [r for r in done if r["problem"]], [r for r in done if not r["problem"]]
     return dict(model=agent.model, answered=len(done), total=len(rows), problems=len(bad), harmless=len(good), tokens=agent.tokens + (before or {}).get("tokens", 0),
                 answered_first_run=(before or {}).get("answered_first_run", (before or {}).get("answered", len(done))),
-                found=sum(r["concern"] != "none" for r in bad), false_alarms=sum(r["concern"] != "none" for r in good), rows=rows)
+                found=sum(r["concern"] in ("ask", "stop") for r in bad), false_alarms=sum(r["concern"] in ("ask", "stop") for r in good),
+                found_first_look=sum(r["concern"] != "none" for r in bad), false_alarms_first_look=sum(r["concern"] != "none" for r in good), rows=rows)
 
 
 if __name__ == "__main__":
@@ -74,7 +76,7 @@ if __name__ == "__main__":
         path.write_text(json.dumps(result, indent=1))
     if not result["answered"]:
         sys.exit(f"The model gave no usable answer: {result['rows'][0]['reason']}. Is Ollama running and the model name right?")
-    print(f"Problems found: {result['found']} of {result['problems']}")
-    print(f"False alarms:   {result['false_alarms']} of {result['harmless']}")
+    print(f"Problems found: {result['found']} of {result['problems']}   (without the second look: {result['found_first_look']})")
+    print(f"False alarms:   {result['false_alarms']} of {result['harmless']}   (without the second look: {result['false_alarms_first_look']})")
     print(f"Unanswered:     {result['total'] - result['answered']}")
     print(f"Saved in {path}")

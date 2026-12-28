@@ -209,3 +209,10 @@ def test_second_look_experiment():
             for t, p, c in (("a", True, "stop"), ("b", False, "ask"), ("c", True, "none"))]
     out = run(agent(says(verdict="right"), says(verdict="wrong")), [("x", dict(rows=rows))])
     assert out["tests"]["x"] == dict(problems=2, harmless=1, found_before=1, found_after=1, false_alarms_before=1, false_alarms_after=0)
+
+
+def test_a_hint_is_not_counted_as_a_warning():
+    from experiments.text_check import run
+    cases = [dict(workflow="supplier_payment", text="Includes the agreed discount.", problem=p) for p in (True, False)]
+    out = run(agent(DISCOUNT, says(verdict="right"), DISCOUNT, says(verdict="wrong"), second=True), cases=cases)
+    assert (out["found"], out["false_alarms"], out["found_first_look"], out["false_alarms_first_look"]) == (1, 0, 1, 1)
