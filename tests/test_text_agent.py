@@ -218,7 +218,7 @@ def test_a_hint_is_not_counted_as_a_warning():
     assert (out["found"], out["false_alarms"], out["found_first_look"], out["false_alarms_first_look"]) == (1, 0, 1, 1)
 
 
-@pytest.mark.parametrize("name", ["practice_texts", "final_texts"])
+@pytest.mark.parametrize("name", ["practice_texts", "practice_texts_2"])
 def test_text_files_fit_their_requests(name):
     from experiments.text_check import groups, read_cases, run
     from vieraugen.workflows import ROOT

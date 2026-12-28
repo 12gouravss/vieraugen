@@ -215,7 +215,8 @@ Below about 80% accuracy, the simple high-risk rule is better. The EEG model is 
 
 ## Next steps
 
-- Reduce false alarms with `experiments/practice_texts.csv`, then test once with `experiments/final_texts.csv` (60 texts each, written with the help of AI, some in German)
+- Reduce false alarms with the 120 practice texts in `experiments/`. They were written with the help of AI and have simple patterns: a plain word counter trained on one half gets 73% of the other half right (50% is guessing). So they are for finding mistakes, not for proving accuracy
+- Final test with texts by other people, where a second person marks the problems without seeing the answers of the writer
 - Try it next to the normal process of a small company, with real e-invoices and requests
 - Study with volunteers to replace the assumed numbers
 
