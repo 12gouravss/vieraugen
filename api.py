@@ -12,9 +12,10 @@ import secrets
 import threading
 from contextlib import asynccontextmanager
 
-from fastapi import Depends, FastAPI, Header, HTTPException, Query
+from fastapi import Depends, FastAPI, Header, HTTPException, Query, Request as HttpRequest
 from pydantic import BaseModel, Field
 
+from vieraugen import einvoice
 from vieraugen.callbacks import Sender, allowed
 from vieraugen.service import DecisionError
 from vieraugen.setup import open_service
@@ -103,6 +104,29 @@ def create_app(service=None, samples=None, key=None, review_key=None, origins=No
         service.read_text(item_id)
         return view(service.store.get(item_id))
 
+    @app.post("/einvoice", status_code=202, dependencies=automation)
+    async def e_invoice(request: HttpRequest, idempotency_key: str | None = Header(None, max_length=200)):
+        """Send an XRechnung or ZUGFeRD file as the raw request body. It is checked and put on the review desk."""
+        data = bytearray()
+        async for part in request.stream():
+            data += part
+            if len(data) > einvoice.LIMIT:
+                raise HTTPException(413, "The file is larger than 15 MB.")
+
+        def work():
+            inv = einvoice.read(bytes(data))
+            item_id = service.submit("e_invoice", einvoice.to_item(inv), request_key=idempotency_key, findings=einvoice.check(inv))
+            service.read_text(item_id)
+            return view(service.store.get(item_id))
+        if "e_invoice" not in service.verifiers:
+            raise HTTPException(404, "The workflow 'e_invoice' is not set up.")
+        try:
+            return await asyncio.to_thread(work)
+        except einvoice.NotAnInvoice as e:
+            raise HTTPException(422, str(e)) from e
+        except DecisionError as e:
+            raise HTTPException(409, str(e)) from e
+
     @app.get("/actions/{item_id}", dependencies=automation)
     async def status(item_id: str, wait: int = Query(0, ge=0, le=30)):
         """Act only if may_execute is true. With ?wait=30 the answer is held back until a decision or 30 seconds have passed."""
@@ -140,6 +164,15 @@ def create_app(service=None, samples=None, key=None, review_key=None, origins=No
             return {"id": service.submit(workflow, item, is_test=True)}
         except DecisionError as e:
             raise HTTPException(404, str(e)) from e
+
+    @app.post("/review/{item_id}/wrong-warning", dependencies=reviewer)
+    def wrong_warning(item_id: str, reviewer: str = Query(max_length=100)):
+        find(item_id)
+        try:
+            service.mark_wrong(item_id, reviewer)
+        except DecisionError as e:
+            raise HTTPException(409, str(e)) from e
+        return {"ok": True}
 
     @app.get("/audit", dependencies=reviewer)
     def audit():

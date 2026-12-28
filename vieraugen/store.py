@@ -6,7 +6,9 @@ import threading
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS items(id TEXT PRIMARY KEY, workflow TEXT, item TEXT, result TEXT, status TEXT,
-  is_test INTEGER, first_reviewer TEXT, created REAL, request_key TEXT UNIQUE);
+  is_test INTEGER, first_reviewer TEXT, created REAL, request_key TEXT UNIQUE, extra TEXT);
+CREATE TABLE IF NOT EXISTS feedback(n INTEGER PRIMARY KEY AUTOINCREMENT, item_id TEXT, workflow TEXT, rule TEXT, text TEXT,
+  reason TEXT, reviewer TEXT, at REAL, UNIQUE(item_id, reviewer));
 CREATE TABLE IF NOT EXISTS callbacks(item_id TEXT PRIMARY KEY, url TEXT, tries INTEGER DEFAULT 0,
   done INTEGER DEFAULT -1, next REAL DEFAULT 0);
 CREATE TABLE IF NOT EXISTS decisions(n INTEGER PRIMARY KEY AUTOINCREMENT, item_id TEXT, reviewer TEXT,
@@ -25,6 +27,8 @@ class Store:
         self.db = sqlite3.connect(path, check_same_thread=False, timeout=20)
         self.db.row_factory = sqlite3.Row
         self.db.executescript(SCHEMA)
+        if "extra" not in [r["name"] for r in self.db.execute("PRAGMA table_info(items)")]:     # database from an older version
+            self.db.execute("ALTER TABLE items ADD COLUMN extra TEXT")
         self.lock = threading.RLock()
 
     def rows(self, sql, *args):

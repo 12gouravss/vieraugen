@@ -38,7 +38,7 @@ class Demo:
         self.r = random.Random(seed)
         self.n = 1000
         self.ibans = {s: _iban(self.r) for s in SUPPLIERS}
-        self.records = {k: {} for k in self.KINDS}
+        self.records = {k: {} for k in self.KINDS} | {"e_invoice": {}}
         self.last = {}
 
     def _next(self, prefix):
@@ -49,7 +49,7 @@ class Demo:
         return f"{self.r.choice(FIRST)} {self.r.choice(LAST)}"
 
     def history(self, workflow, size=600):
-        if workflow == "access_request":
+        if workflow not in ("supplier_payment", "customer_refund"):
             return []
         base, group = (SUPPLIERS, "supplier") if workflow == "supplier_payment" else (PRODUCTS, "category")
         rows = []

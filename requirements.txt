@@ -7,3 +7,5 @@ pandas
 altair
 pyyaml
 httpx
+pypdf>=5
+defusedxml

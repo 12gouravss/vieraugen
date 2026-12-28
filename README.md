@@ -9,11 +9,27 @@ But people who approve hundreds of actions get tired and start clicking. VierAug
 
 The name comes from the *Vier-Augen-Prinzip*, the German rule that two people check important decisions.
 
+## Check an e-invoice in one minute
+
+A ZUGFeRD invoice is a PDF with hidden XML data. People look at the PDF, but software books the data. VierAugen compares the two:
+
+```bash
+python -m vieraugen invoice invoice.pdf      # or an XRechnung as XML
+```
+
+```
+Please look at:
+- The PDF shows another bank account (DE89370400440532013000) than the machine data
+```
+
+It also checks the sums, the bank account number and hidden instructions to AI tools. Sent to the review desk or `POST /einvoice`, an invoice is also checked for repeated numbers and for a bank account that differs from the last approved invoice of that supplier.
+Everything runs on your computer. Two made-up invoices to try are in `examples/einvoices`.
+
 ## How it works
 
 1. **An automation asks for approval** through the REST API, n8n or MCP.
 2. **Written checks and an isolation forest** compare the action with independent company records.
-3. **A language-model agent reads the free text.** It searches the company rules (BM25 plus TF-IDF, rank fusion), can look up records, and must quote the words it relies on.
+3. **A language-model agent reads the free text.** It searches the company rules (BM25 plus TF-IDF, rank fusion), can look up records, and must quote the words it relies on. Each warning gets a second look. If the model no longer agrees with its warning, it becomes a hint: still visible, but without raising the risk. Reviewers can mark wrong warnings, and the second look sees them next time.
 4. **The reviewer's attention is estimated** from pace, long pauses, approvals in a row, time without a break, check questions and hidden attention tests. A second signal, such as an EEG model, can be added.
 5. **The rule adapts:**
 
@@ -24,13 +40,13 @@ The name comes from the *Vier-Augen-Prinzip*, the German rule that two people ch
 
 6. **The automation gets a signed callback**, and everything is logged in an audit trail where later changes are detectable.
 
-The demo includes supplier payments (finance), customer refunds (customer service) and system access (IT).
+The demo includes supplier payments and e-invoices (finance), customer refunds (customer service) and system access (IT).
 Your own automation is a short YAML file, with no Python needed.
 
 ## Safety decisions
 
 - Automations and reviewers use different keys, so an automation cannot approve its own request. The MCP server has no approval tool.
-- The language model can raise the risk of an action but never lower it. Its tools only read. A quote that is not in the text, or a rule that does not exist, is dropped.
+- The language model can never lower the risk that the written checks found. It can only withdraw its own warning, and the withdrawn warning stays visible. Its tools only read. A quote that is not in the text, or a rule that does not exist, is dropped.
 - Callbacks go only to addresses on an allowed list, are signed with HMAC and retried. The automation confirms the decision with a second call before acting.
 - Repeated requests with the same `Idempotency-Key` create one approval.
 - A poor or missing tiredness signal never relaxes the rules.
@@ -57,7 +73,7 @@ python -m vieraugen check my_company      # explains every mistake in your files
 | `history/ID.csv` | Past amounts, at least 50 rows. Optional, finds unusual amounts |
 | `policies/ID.md` | Your rules for the language model. Optional |
 
-Available checks: `exists`, `equals`, `max_over`, `limit`, `allowed`, `unique`, `hidden_instruction`
+Available checks: `exists`, `equals`, `max_over`, `limit`, `allowed`, `unique`, `remembered`, `hidden_instruction`
 
 **2. Start the API and the review desk**
 
@@ -92,6 +108,7 @@ The function can be a tool of any AI agent, such as LangChain, CrewAI or your ow
 |---|---|
 | n8n | Import `connect/n8n_workflow.json`, add a *Header Auth* credential (`x-api-key` and your automation key) and set the address in the *Settings* step |
 | Claude and other MCP apps | Start `mcp_server.py` with `VIERAUGEN_URL` and `VIERAUGEN_KEY` |
+| E-invoices | `POST /einvoice` with the XML or PDF file as the body |
 | Anything else | `POST /actions/{workflow}`, then `GET /actions/{id}?wait=30`. Documentation at `/docs` |
 
 **Language model (optional).** Free on your own computer with [Ollama](https://ollama.com), so no text leaves it:
@@ -109,6 +126,18 @@ Questions or ideas? Please open an issue. Tests: `pip install -r requirements-de
 
 ## Results so far
 
+**E-invoices**, public sample files from the [ZUGFeRD corpus](https://github.com/ZUGFeRD/corpus) and the [XRechnung test suite](https://github.com/itplr-kosit/xrechnung-testsuite):
+
+| | Files used to write the rules | Files kept aside |
+|---|---|---|
+| Files | 131 | 158 |
+| Without a warning | 114 | 135 |
+| Manipulated invoices found | 92 of 92 | 97 of 97 |
+
+For the manipulated invoices, one value in the machine data was changed: the invoice number, the amount or the bank account. Only files that passed all checks before were used.
+In the first run, 23 of the files kept aside got a warning. I checked each one: 18 were right, mostly invalid bank account numbers in the samples, and 5 were wrong. After fixing these, 2 files in an old draft format are refused, and 3 short invoices only get a note, because their data contains no bank account to compare.
+Real invoices will be messier than sample files, and many samples are similar to each other. If someone changes the PDF and the data in the same way, comparing them finds nothing. Only the remembered bank account can help then.
+
 **Written checks**, 7,500 made-up actions: every planted mistake that a check covers was found, and 1.3% of correct actions were flagged by mistake.
 The planted mistakes match the checks, so this shows that the checks work, not that every real mistake would be found.
 Problems visible only in free text were missed in 98% of cases. That is the job of the language model.
@@ -121,7 +150,7 @@ Problems visible only in free text were missed in 98% of cases. That is the job 
 | False alarms | 3 of 18 | 4 of 10 |
 | Found by the written checks alone | 0 of 18 | 0 of 10 |
 
-The instructions to the model were not changed between the tests. The problems from the other people were often stated more openly, which makes them easier to find.
+These numbers are from before the second look was added. The instructions to the model were not changed between the tests. The problems from the other people were often stated more openly, which makes them easier to find.
 Two of their four false alarms confused shared folders or calendars with a shared login. The other two were tasks that the demo has no workflow for.
 
 In the first run of the own test, 7 texts got no answer, because of timeouts, crashes and a model that got stuck with its tools. After technical fixes, only those texts were asked again.
@@ -161,6 +190,8 @@ Below about 80% accuracy, the simple high-risk rule is better. The EEG model is 
 
 ## Limits
 
+- The e-invoice check is no full validation against EN 16931 and no tax advice. Use the official [KoSIT validator](https://github.com/itplr-kosit/validator) for the formal check.
+- Scanned PDFs without machine data cannot be read.
 - All companies, people and records are made up.
 - The EEG recordings come from a driving simulator. They do not show that the model works for office reviewers.
 - Attention scores and brain data are sensitive. This project uses public recordings only and is not meant for monitoring employees.
@@ -169,7 +200,8 @@ Below about 80% accuracy, the simple high-risk rule is better. The EEG model is 
 
 ## Next steps
 
-- Fewer false alarms, measured with new texts that nobody has seen yet
+- Measure the second look with new texts from other people
+- Try real e-invoices from a small company
 - Study with volunteers to replace the assumed numbers
 
 ## Data

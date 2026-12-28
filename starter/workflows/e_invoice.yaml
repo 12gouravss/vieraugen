@@ -1,0 +1,19 @@
+id: e_invoice
+name: E-invoice
+department: Finance
+action: "Pay {amount} {currency} to {supplier}"
+fields:
+  invoice_no: Invoice number
+  supplier: Supplier
+  supplier_id: Tax number of the supplier
+  order_no: Order number
+  amount: Amount to pay
+  currency: Currency
+  iban: Bank account
+  note: Text on the invoice
+text: note
+high_value: {field: amount, above: 10000}
+checks:
+  - {type: unique, fields: [supplier_id, invoice_no], severity: high, message: "This invoice was already submitted"}
+  - {type: remembered, field: iban, group: supplier_id, severity: high, message: "The bank account differs from the last approved invoice of this supplier", first_message: "First invoice from this supplier. Confirm the bank account by phone"}
+  - {type: hidden_instruction, field: note, severity: high, message: "The invoice text tries to give the AI instructions"}

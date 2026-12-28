@@ -8,6 +8,7 @@ import altair as alt
 import pandas as pd
 import streamlit as st
 
+from vieraugen import einvoice
 from vieraugen.demo_data import Demo
 from vieraugen.policy import TEXT
 from vieraugen.service import DecisionError, Service
@@ -99,9 +100,9 @@ def load_batch(workflow, size=12):
         svc.submit(workflow, item, is_test=kind == "test")
 
 
-PAGES = ["Choose an automation", "Review desk", "Results and log", "Tiredness model", "Connect", "Add your own"]
+PAGES = ["Choose an automation", "Check an e-invoice", "Review desk", "Results and log", "Tiredness model", "Connect", "Add your own"]
 if SHARED:
-    PAGES = ["Review desk", "Results and log", "Tiredness model", "Connect"]
+    PAGES = ["Review desk", "Check an e-invoice", "Results and log", "Tiredness model", "Connect"]
 
 with st.sidebar:
     st.title("VierAugen")
@@ -207,11 +208,16 @@ def page_review():
         compare(row)
     with right:
         for f in res["findings"]:
-            st.markdown(f"<b>{'Stop' if f['severity'] == 'high' else 'Look'}:</b> {ESC(f['message'])}"
+            st.markdown(f"<b>{dict(high='Stop', medium='Look').get(f['severity'], 'Hint')}:</b> {ESC(f['message'])}"
                         + (" <i>(language model)</i>" if f.get("source") else ""), unsafe_allow_html=True)
         read = res.get("text_check", {})
         if read.get("concern") == "unavailable" or read.get("unsure"):
             st.warning("The text agent is not sure about this item. Please read the text yourself.")
+        if read.get("concern") in ("ask", "stop"):
+            if svc.store.rows("SELECT 1 FROM feedback WHERE item_id=? AND reviewer=?", row["id"], reviewer):
+                st.caption("Marked as a wrong warning. The language model will see this next time.")
+            else:
+                st.button("The language model's warning is wrong", on_click=svc.mark_wrong, args=(row["id"], reviewer))
         st.markdown(f"**{'You are the second person. Your decision is final' if second else TEXT[rule]}.**")
         answer = None
         if rule == "check_question":
@@ -238,6 +244,59 @@ def page_review():
         b.button("Reject", width="stretch", on_click=act, args=(False,))
 
 
+def page_invoice():
+    st.title("Can you trust this e-invoice?")
+    st.markdown("A ZUGFeRD invoice has two parts: a PDF that you see, and hidden data that your software books. "
+                "If the two do not match, that is easy to miss. This page compares both, checks the sums and the bank account.")
+    up = st.file_uploader("XRechnung (XML) or ZUGFeRD (PDF)", ["pdf", "xml"], max_upload_size=15)
+    a, b, _ = st.columns([1, 1, 1])
+    for col, name, label in ((a, "correct", "Try a correct invoice"), (b, "manipulated", "Try a manipulated invoice")):
+        if col.button(label, width="stretch"):
+            S.invoice = (ROOT / "examples" / "einvoices" / f"{name}.pdf").read_bytes()
+    st.caption("The file is only read in this session and not saved. This is a public demo, so please do not upload confidential invoices. "
+               "On your own computer: python -m vieraugen invoice FILE")
+    if up is not None and S.get("uploaded") != up.file_id:
+        S.uploaded, S.invoice = up.file_id, up.getvalue()
+    if not S.get("invoice"):
+        return
+    try:
+        inv = einvoice.read(S.invoice)
+    except einvoice.NotAnInvoice as e:
+        st.error(str(e))
+        return
+    found, item = einvoice.check(inv), einvoice.to_item(inv)
+    bad = any(f["severity"] == "high" for f in found)
+    head = ("stop", "Do not pay yet") if bad else ("warn", "Please look at this") if found else ("go", "No problem found")
+    st.markdown(f"<div class='eyes'><div class='{head[0]}'>Result<b>{head[1]}</b>{len(found)} finding(s)</div>"
+                f"<div class='wait'>Amount to pay<b>{ESC(item['amount'])} {ESC(item['currency'])}</b>{ESC(item['supplier'])}</div></div>",
+                unsafe_allow_html=True)
+    for f in found:
+        st.markdown(f"<b>{'Stop' if f['severity'] == 'high' else 'Look'}:</b> {ESC(f['message'])}", unsafe_allow_html=True)
+    marked = {f["field"] for f in found}
+    wf = svc.verifiers.get("e_invoice")
+    names = wf.wf["fields"] if wf else {k: k for k in item}
+    rows = "".join(f"<tr class='{'hit' if k in marked else ''}'><td>{ESC(names.get(k, k))}</td><td>{ESC(v)}</td></tr>" for k, v in item.items())
+    st.markdown(f"<table class='cmp'><tr><th>Detail</th><th>Machine data, which your software books</th></tr>{rows}</table>", unsafe_allow_html=True)
+    if wf and st.button("Send to the review desk", type="primary"):
+        svc.submit("e_invoice", item, findings=found)
+        st.success("Sent. A person has to approve it before it can be paid.")
+    st.caption("This is no full validation against the norm EN 16931 and no tax advice. The official KoSIT validator does the formal check.")
+    invoice_results()
+
+
+def invoice_results():
+    res = json.loads((ROOT / "experiments" / "einvoice_results.json").read_text())
+    st.subheader("How well it works")
+    tested = [sum(t[k] for h in res.values() for t in h["tampering"].values()) for k in ("tested", "found")]
+    held = [sum(t[k] for t in res["second"]["tampering"].values()) for k in ("tested", "found")]
+    a, b = st.columns(2)
+    a.metric("Public sample files read", f"{sum(h['readable'] for h in res.values())} of {sum(h['files'] for h in res.values())}")
+    b.metric("Manipulated invoices found", f"{tested[1]} of {tested[0]}")
+    st.markdown(f"One value in the hidden data was changed: the bank account, the invoice number or the amount. {held[0]} of these tests used files that were kept "
+                "aside while the rules were first written. The check cannot notice a fraud where the PDF and the data are changed in the same way. "
+                "For that, VierAugen remembers the bank account of each supplier and warns if it changes.")
+
+
 def page_results():
     st.title("Results and log")
     done = svc.store.rows("SELECT d.*, i.workflow FROM decisions d JOIN items i ON i.id=d.item_id ORDER BY d.n")
@@ -258,6 +317,7 @@ def page_results():
             st.dataframe(log, hide_index=True, width="stretch")
     else:
         st.info("No decisions yet.")
+    feedback_table()
     if os.environ.get("VIERAUGEN_HOME"):        # the evaluations below belong to the demo company
         return
 
@@ -340,6 +400,14 @@ def language_test():
         st.markdown("**A second test with 20 texts written by two other people:** all 10 problems were found, with 4 false alarms in 10 harmless texts.")
     st.download_button("Download the results", json.dumps(out, indent=1), "text_results.json", "application/json")
     st.dataframe(pd.DataFrame(out["rows"])[["text", "problem", "concern", "reason", "rule"]], hide_index=True, width="stretch")
+
+
+def feedback_table():
+    rows = svc.store.rows("SELECT rule, COUNT(*) n FROM feedback GROUP BY rule ORDER BY n DESC")
+    if rows:
+        st.subheader("Rules that cause wrong warnings")
+        st.dataframe(pd.DataFrame([dict(Rule=r["rule"] or "none named", Marked=r["n"]) for r in rows]), hide_index=True)
+        st.caption("If one rule appears often, its text is probably unclear. Rewriting it helps the language model and people.")
 
 
 def page_eeg():
@@ -446,4 +514,4 @@ def page_add():
                         + " It is now on the review desk.")
 
 
-{"Choose an automation": page_choose, "Review desk": page_review, "Results and log": page_results, "Tiredness model": page_eeg, "Connect": page_connect, "Add your own": page_add}[page]()
+{"Choose an automation": page_choose, "Check an e-invoice": page_invoice, "Review desk": page_review, "Results and log": page_results, "Tiredness model": page_eeg, "Connect": page_connect, "Add your own": page_add}[page]()

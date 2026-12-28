@@ -14,7 +14,7 @@ from .alertness import combine, from_behaviour
 from .policy import required
 from .store import Store
 from .text_agent import Unavailable
-from .verifier import Verifier, number, rate, same
+from .verifier import Verifier, clean, number, rate, same
 
 
 class DecisionError(ValueError):
@@ -62,7 +62,12 @@ class Service:
         earlier = [json.loads(r["item"]) for r in self.store.rows(
             "SELECT item FROM items WHERE workflow=? AND id!=? AND is_test=0 AND status!='rejected' AND created<=?",
             row["workflow"], row["id"], row["created"])]
-        result = self.verifiers[row["workflow"]].verify(row["item"], earlier)
+        approved = [json.loads(r["item"]) for r in self.store.rows(
+            "SELECT item FROM items WHERE workflow=? AND status='approved' AND is_test=0 ORDER BY created", row["workflow"])]
+        result = self.verifiers[row["workflow"]].verify(row["item"], earlier, approved)
+        extra = json.loads(row["extra"] or "[]")
+        if extra:
+            result = rate([*extra, *result["findings"]], result["valuable"])
         if row["is_test"]:      # an attention test shows what the agent would have missed
             result = dict(findings=[], score=0, valuable=False, risk="low")
         return {"result": result}
@@ -83,14 +88,15 @@ class Service:
         return {"configurable": {"thread_id": item_id}}
 
     # public actions
-    def submit(self, workflow, item, is_test=False, callback_url=None, request_key=None):
+    def submit(self, workflow, item, is_test=False, callback_url=None, request_key=None, findings=()):
+        """findings: results of a check that ran before, such as the e-invoice check. They can only add risk."""
         if workflow not in self.verifiers:
             raise DecisionError(f"Unknown workflow '{workflow}'.")
         item = {f: item.get(f) for f in self.verifiers[workflow].wf["fields"]}
         item_id, now = uuid.uuid4().hex[:12], self.clock()
         try:
-            self.store.run("INSERT INTO items VALUES(?,?,?,?,?,?,?,?,?)", item_id, workflow, json.dumps(item), None,
-                           "checking", int(is_test), None, now, request_key)
+            self.store.run("INSERT INTO items VALUES(?,?,?,?,?,?,?,?,?,?)", item_id, workflow, json.dumps(item), None,
+                           "checking", int(is_test), None, now, request_key, json.dumps(list(findings)))
         except sqlite3.IntegrityError as e:       # the same request was sent twice, for example after a timeout
             first = self.store.rows("SELECT id, workflow, item FROM items WHERE request_key=?", request_key)[0]
             if first["workflow"] != workflow or json.loads(first["item"]) != item:
@@ -115,17 +121,36 @@ class Service:
         earlier = [json.loads(r["item"]) for r in self.store.rows(
             "SELECT item FROM items WHERE workflow=? AND id!=? AND is_test=0 ORDER BY created DESC LIMIT 5", row["workflow"], item_id)]
         try:
-            found = self.text_agent.check(verifier.wf, row["item"], verifier.record_for(row["item"]), earlier[::-1])
+            found = self.text_agent.check(verifier.wf, row["item"], verifier.record_for(row["item"]), earlier[::-1],
+                                          self.wrong_warnings(row["workflow"], row["item"][field]))
         except Unavailable as e:
             found = dict(concern="unavailable", reason=str(e))
-        if found["concern"] in ("ask", "stop"):
+        if found["concern"] in ("ask", "stop", "hint"):
             note = found["reason"] + (f" ({found['rule']})" if found["rule"] else "")
-            res = rate([*res["findings"], dict(severity="high" if found["concern"] == "stop" else "medium", field=field,
+            res = rate([*res["findings"], dict(severity={"stop": "high", "ask": "medium"}.get(found["concern"], "low"), field=field,
                                               message=note, source="language model")], res["valuable"])
         res["text_check"] = found
         self.store.run("UPDATE items SET result=? WHERE id=?", json.dumps(res), item_id)
         self.store.log(self.clock(), item_id, "text read", {k: found.get(k) for k in ("concern", "reason", "rule")})
         return res
+
+    def wrong_warnings(self, workflow, text, top=3):
+        """Warnings of the language model that reviewers marked as wrong, most similar texts first."""
+        words = set(clean(text).casefold().split())
+        rows = self.store.rows("SELECT text, reason, rule FROM feedback WHERE workflow=? ORDER BY n DESC LIMIT 200", workflow)
+        rows = [(len(words & set(r["text"].casefold().split())), r) for r in rows]
+        return [r for n, r in sorted(rows, key=lambda x: -x[0]) if n >= 2][:top]
+
+    def mark_wrong(self, item_id, reviewer):
+        """A reviewer says that the language model's warning was wrong. The model sees such cases next time."""
+        row = self.store.get(item_id)
+        read = (row["result"] or {}).get("text_check", {})
+        if read.get("concern") not in ("ask", "stop") or not reviewer.strip():
+            raise DecisionError("There is no warning of the language model to mark.")
+        text = clean(row["item"][self.verifiers[row["workflow"]].wf["text"]])[:500]
+        self.store.run("INSERT OR IGNORE INTO feedback(item_id,workflow,rule,text,reason,reviewer,at) VALUES(?,?,?,?,?,?,?)",
+                       item_id, row["workflow"], read["rule"], text, read["reason"], reviewer, self.clock())
+        self.store.log(self.clock(), item_id, "warning marked as wrong", {"reviewer": reviewer, "rule": read["rule"]})
 
     def alertness(self, reviewer, signal=None):
         return combine(from_behaviour(self.store.rows(

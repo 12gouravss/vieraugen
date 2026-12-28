@@ -13,6 +13,7 @@ CHECKS = {
     "allowed": ["field", "ref_field"],
     "unique": ["fields"],
     "hidden_instruction": ["field"],
+    "remembered": ["field", "group", "first_message"],
 }
 NEEDS_REFERENCE = {"exists", "equals", "max_over", "allowed"}
 
@@ -52,6 +53,8 @@ def parse(text):
             raise WorkflowError(f"Check {n} ({kind}) needs a 'reference' section.")
         for name in check.get("fields", [check["field"]] if "field" in check else []):
             need(name, f"Check {n}")
+        if kind == "remembered":
+            need(check["group"], f"Check {n}")
     if wf.get("reference"):
         need(wf["reference"].get("key"), "'reference'")
     if wf.get("text"):
@@ -65,6 +68,7 @@ def parse(text):
         wf["action"].format(**{f: "x" for f in known})
         for check in wf["checks"]:
             check["message"].format(**{f: "x" for f in known})
+            check.get("first_message", "").format(**{f: "x" for f in known})
     except (KeyError, IndexError, ValueError, AttributeError) as e:
         raise WorkflowError(f"A text refers to an unknown field: {e}") from e
     return wf

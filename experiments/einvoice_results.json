@@ -1,0 +1,204 @@
+{
+ "first": {
+  "files": 131,
+  "readable": 131,
+  "clean": 114,
+  "flagged": [
+   [
+    "EN16931_AbweichenderZahlungsempf.cii.xml",
+    "The bank account number is not valid"
+   ],
+   [
+    "EN16931_Innergemeinschaftliche_Lieferungen.cii.xml",
+    "The bank account number is not valid"
+   ],
+   [
+    "EN16931_Innergemeinschaftliche_Lieferungen.pdf",
+    "The bank account number is not valid"
+   ],
+   [
+    "not_validating_full_invoice_based_onTest_EeISI_300_CENfullmodel.ubl.xml",
+    "Net 200 plus tax 50 is not the total 205; The lines add up to 2000, not to 200"
+   ],
+   [
+    "ZUGFeRD_1p0_COMFORT_Haftpflichtversicherung_Versicherungssteuer.pdf",
+    "The bank account number is not valid; The PDF does not show the invoice number 01.234.567.8-2014-1 from the machine data"
+   ],
+   [
+    "ZUGFeRD_1p0_COMFORT_Kraftfahrversicherung_Bruttopreise.pdf",
+    "The bank account number is not valid; The PDF does not show the invoice number 00.123.456.7-2014-1 from the machine data"
+   ],
+   [
+    "ZUGFeRD_1p0_COMFORT_SEPA_Prenotification.pdf",
+    "The PDF shows a bank account, but the machine data has none to compare it with"
+   ],
+   [
+    "MustangGnuaccountingBeispielRE-20140703_502.pdf",
+    "The lines add up to 571.04, not to 496.00"
+   ],
+   [
+    "EXTENDED_comprehensive.xml",
+    "The amount to pay (200.00) does not follow from the total (214.00)"
+   ],
+   [
+    "MustangGnuaccountingBeispielRE-20201121_508_withBOM.pdf",
+    "The PDF does not show the invoice number RE-20201121/508 from the machine data"
+   ],
+   [
+    "zugferd_2p0_EN16931_AbweichenderZahlungsempf.pdf",
+    "The bank account number is not valid"
+   ],
+   [
+    "zugferd_2p0_EN16931_Elektron.pdf",
+    "The bank account number is not valid"
+   ],
+   [
+    "zugferd_2p0_EN16931_OEPNV.pdf",
+    "The bank account number is not valid"
+   ],
+   [
+    "zugferd_2p0_EXTENDED_Fremdwaehrung.pdf",
+    "The bank account number is not valid"
+   ],
+   [
+    "zugferd_2p1_EN16931_Elektron.pdf",
+    "The bank account number is not valid"
+   ],
+   [
+    "zugferd_2p1_EN16931_Elektron_XRechnung.pdf",
+    "The bank account number is not valid"
+   ],
+   [
+    "zugferd_2p1_EN16931_OEPNV.pdf",
+    "The bank account number is not valid"
+   ]
+  ],
+  "tampering": {
+   "invoice number": {
+    "tested": 47,
+    "found": 47
+   },
+   "amount": {
+    "tested": 37,
+    "found": 37
+   },
+   "bank account": {
+    "tested": 8,
+    "found": 8
+   }
+  }
+ },
+ "second": {
+  "files": 158,
+  "readable": 156,
+  "clean": 135,
+  "flagged": [
+   [
+    "EN16931_OEPNV.cii.xml",
+    "The bank account number is not valid"
+   ],
+   [
+    "not_validating_full_invoice_based_onTest_EeISI_300_CENfullmodel.cii.xml",
+    "The bank account number is not valid"
+   ],
+   [
+    "EN16931_AbweichenderZahlungsempf.pdf",
+    "The bank account number is not valid"
+   ],
+   [
+    "EN16931_OEPNV.pdf",
+    "The bank account number is not valid"
+   ],
+   [
+    "EN16931_AbweichenderZahlungsempf.ubl.xml",
+    "The bank account number is not valid"
+   ],
+   [
+    "EN16931_Innergemeinschaftliche_Lieferungen.ubl.xml",
+    "The bank account number is not valid"
+   ],
+   [
+    "EN16931_OEPNV.ubl.xml",
+    "The bank account number is not valid"
+   ],
+   [
+    "ZUGFeRD_1p0_COMFORT_Sachversicherung_berechneter_Steuersatz.pdf",
+    "The bank account number is not valid; The PDF does not show the invoice number 00.123.456.7-2014-1 from the machine data"
+   ],
+   [
+    "acme_invoice-42_ZUGFeRD.pdf",
+    "The PDF does not show the invoice number 20131122-42 from the machine data; The PDF does not show the total 119 from the machine data; The PDF shows a bank account, but the machine data has none to compare it with"
+   ],
+   [
+    "MustangGnuaccountingBeispielRE-20140519_499.pdf",
+    "This is a draft format from before ZUGFeRD 1.0, which is no longer used."
+   ],
+   [
+    "MustangGnuaccountingBeispielRE-20140522_501.pdf",
+    "This is a draft format from before ZUGFeRD 1.0, which is no longer used."
+   ],
+   [
+    "MustangGnuaccountingBeispielRE-20150613_503.pdf",
+    "The lines add up to 571.04, not to 496.00; The PDF does not show the total 571.04 from the machine data"
+   ],
+   [
+    "Facture_DOM_MINIMUM.pdf",
+    "The PDF shows a bank account, but the machine data has none to compare it with"
+   ],
+   [
+    "Facture_FR_MINIMUM.pdf",
+    "The PDF shows a bank account, but the machine data has none to compare it with"
+   ],
+   [
+    "Facture_UE_MINIMUM.pdf",
+    "The PDF shows a bank account, but the machine data has none to compare it with"
+   ],
+   [
+    "sample_inofficial_20190125_atgp_factur-x_v_1_0.pdf",
+    "The PDF does not show the invoice number FA-2017-0010 from the machine data; The PDF does not show the total 671.15 from the machine data; The PDF shows another bank account (DE88200800000970375700) than the machine data"
+   ],
+   [
+    "zugferd_2p0_EN16931_Innergemeinschaftliche_Lieferungen.pdf",
+    "The bank account number is not valid"
+   ],
+   [
+    "zugferd_2p0_EXTENDED_InnergemeinschLieferungMehrereBestellungen.pdf",
+    "The bank account number is not valid"
+   ],
+   [
+    "zugferd_2p1_EN16931_AbweichenderZahlungsempf.pdf",
+    "The bank account number is not valid"
+   ],
+   [
+    "zugferd_2p1_EN16931_Elektron_embedded.pdf",
+    "The bank account number is not valid"
+   ],
+   [
+    "zugferd_2p1_EN16931_Innergemeinschaftliche_Lieferungen.pdf",
+    "The bank account number is not valid"
+   ],
+   [
+    "zugferd_2p1_EXTENDED_Fremdwaehrung.pdf",
+    "The bank account number is not valid"
+   ],
+   [
+    "zugferd_2p1_EXTENDED_InnergemeinschLieferungMehrereBestellungen.pdf",
+    "The bank account number is not valid"
+   ]
+  ],
+  "tampering": {
+   "invoice number": {
+    "tested": 47,
+    "found": 47
+   },
+   "amount": {
+    "tested": 37,
+    "found": 37
+   },
+   "bank account": {
+    "tested": 13,
+    "found": 13
+   }
+  }
+ }
+}

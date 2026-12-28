@@ -32,7 +32,7 @@ def number(value):
 
 
 def rate(findings, valuable):
-    score = sum(60 if f["severity"] == "high" else 30 for f in findings) + (50 if valuable else 0)
+    score = sum({"high": 60, "medium": 30}.get(f["severity"], 0) for f in findings) + (50 if valuable else 0)
     return dict(findings=findings, score=min(100, score), valuable=valuable, risk="high" if score >= 50 else "low")
 
 
@@ -77,11 +77,21 @@ class Verifier:
         ref = self.wf.get("reference")
         return self.records.get(str(item.get(ref["key"]))) if ref else None
 
-    def verify(self, item, earlier=()):
+    def verify(self, item, earlier=(), approved=()):
+        """earlier: items sent before. approved: the ones people have approved, oldest first."""
         missing = [f for f in self.wf["fields"] if item.get(f) in (None, "")]
         findings = [dict(severity="high", field=f, message=f"{self.wf['fields'][f]} is missing") for f in missing]
         record = self.record_for(item)
         for check in self.wf["checks"]:
+            if check["type"] == "remembered":
+                known = [a for a in approved if same(a.get(check["group"]), item.get(check["group"]))]
+                if check["field"] in missing or check["group"] in missing:
+                    continue
+                if not known:
+                    findings.append(dict(severity="medium", field=check["field"], message=check["first_message"].format(**item)))
+                elif not same(known[-1].get(check["field"]), item[check["field"]]):
+                    findings.append(dict(severity=check["severity"], field=check["field"], message=check["message"].format(**item)))
+                continue
             if self._fails(check, item, record, earlier, missing):
                 field = check.get("field") or (check["fields"][-1] if check.get("fields") else self.wf["reference"]["key"])
                 findings.append(dict(severity=check["severity"], field=field, message=check["message"].format(**item)))

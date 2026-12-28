@@ -41,7 +41,7 @@ def test_new_export_is_used_without_restart(folder):
     (lambda f: (f / "records" / "discount_request.csv").unlink(), "is missing"),
     (lambda f: (f / "records" / "discount_request.csv").write_text("customer_id,customer\nC-1,A\n"), "discount"),
     (lambda f: (f / "records" / "discount_request.csv").write_text("customer_id,customer,discount\nC-1,A,1\nC-1,B,2\n"), "twice"),
-    (lambda f: (f / "workflows" / "discount_request.yaml").unlink(), "No workflow"),
+    (lambda f: shutil.rmtree(f / "workflows"), "No workflow"),
     (lambda f: (f / "workflows" / "x.yaml").write_text("id: x"), "x.yaml")])
 def test_mistakes_are_explained(folder, break_it, words):
     break_it(folder)

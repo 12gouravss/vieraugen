@@ -23,7 +23,7 @@ def items(seeds=5, normal=300, each=30):
     out, flows = [], load_all()
     for seed in range(100, 100 + seeds):
         demo = Demo(seed)
-        for w, wf in flows.items():
+        for w, wf in ((w, flows[w]) for w in sorted(Demo.KINDS)):
             v = Verifier(wf, demo.records[w], demo.history(w))
             first = demo.normal(w)
             for kind in [None] * normal + [k for k in Demo.KINDS[w] for _ in range(each)]:

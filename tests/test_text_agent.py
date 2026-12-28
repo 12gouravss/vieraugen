@@ -17,14 +17,14 @@ def answer(name, **args):
         {"id": "1", "type": "function", "function": {"name": name, "arguments": json.dumps(args)}}]}}]})
 
 
-def agent(*answers):
+def agent(*answers, second=False):
     """A stand-in for the model service that replays fixed answers."""
     seen, left = [], list(answers)
 
     def reply(request):
         seen.append(json.loads(request.content))
         return left.pop(0)
-    a = TextAgent("k", client=httpx.Client(transport=httpx.MockTransport(reply)))
+    a = TextAgent("k", client=httpx.Client(transport=httpx.MockTransport(reply)), second_look=second)
     a.seen = seen
     return a
 
@@ -157,3 +157,55 @@ def test_texts_from_other_people(tmp_path):
     f.write_text("workflow,text,problem\nsupplier_payment,x,maybe\n")
     with pytest.raises(SystemExit, match="Line 2"):
         read_cases(f)
+
+
+def says(**data):
+    return httpx.Response(200, json={"choices": [{"message": {"content": json.dumps(data)}}]})
+
+
+DISCOUNT = answer("report", concern="stop", reason="Mentions a discount", quote="discount", rule="PAY-4")
+
+
+def test_second_look_turns_wrong_warning_into_a_visible_hint():
+    svc, it = item(note="Includes the agreed discount.", hour=12)
+    svc.text_agent = agent(DISCOUNT, says(verdict="wrong"), second=True)
+    i = svc.submit("supplier_payment", it)
+    before = svc.store.get(i)["result"]
+    res = svc.read_text(i)
+    assert res["score"] == before["score"] and res["risk"] == before["risk"]
+    assert res["findings"][-1]["severity"] == "low" and "discount" in res["findings"][-1]["message"]
+
+
+@pytest.mark.parametrize("second", [says(verdict="right"), says(other=1), httpx.Response(400), says(verdict="maybe")])
+def test_warning_stays_if_second_look_is_not_clear(second):
+    out = agent(DISCOUNT, second, second=True).check(FLOW, item(note="Includes the agreed discount.")[1])
+    assert out["concern"] == "stop"
+
+
+def test_reviewers_teach_the_second_look():
+    svc, it = item(note="Includes the agreed discount for January.")
+    svc.text_agent = agent(DISCOUNT, says(verdict="right"), DISCOUNT, says(verdict="wrong"), second=True)
+    i = svc.submit("supplier_payment", it)
+    svc.read_text(i)
+    svc.mark_wrong(i, "Ana")
+    svc.mark_wrong(i, "Ana")                                    # counted once
+    j = svc.submit("supplier_payment", {**it, "invoice_no": "INV-NEW", "note": "Includes the agreed discount for March."})
+    assert svc.read_text(j)["text_check"]["concern"] == "hint"
+    assert "for January" in svc.text_agent.seen[3]["messages"][1]["content"]
+    assert len(svc.wrong_warnings("supplier_payment", "Includes the agreed discount")) == 1
+    assert svc.wrong_warnings("customer_refund", "Includes the agreed discount") == []
+
+
+def test_only_model_warnings_can_be_marked():
+    from vieraugen.service import DecisionError
+    svc, it = item(iban="DE00 0000")
+    with pytest.raises(DecisionError):
+        svc.mark_wrong(svc.submit("supplier_payment", it), "Ana")
+
+
+def test_second_look_experiment():
+    from experiments.second_look import run
+    rows = [dict(workflow="supplier_payment", text=t, problem=p, concern=c, reason="r", rule="")
+            for t, p, c in (("a", True, "stop"), ("b", False, "ask"), ("c", True, "none"))]
+    out = run(agent(says(verdict="right"), says(verdict="wrong")), [("x", dict(rows=rows))])
+    assert out["tests"]["x"] == dict(problems=2, harmless=1, found_before=1, found_after=1, false_alarms_before=1, false_alarms_after=0)

@@ -82,7 +82,7 @@ def from_folder(folder, path=None, text_agent=None):
 def build(path=None, text_agent=None, examples=40):
     """The made-up demo company. The API and the app build the same records, so they can share a database."""
     demo, flows = Demo(1), load_all()
-    samples = {w: [demo.normal(w) for _ in range(examples)] for w in sorted(flows)}
+    samples = {w: [demo.normal(w) for _ in range(examples)] for w in sorted(demo.KINDS)}
     data = {w: dict(records=demo.records[w], history=demo.history(w)) for w in sorted(flows)}
     return Service(flows, data, path, text_agent=text_agent), samples
 
