@@ -397,7 +397,8 @@ def language_test():
     c.metric("Model", out["model"].split("/")[-1])
     st.markdown("The first two numbers count only the texts that got an answer. If there is no answer, the reviewer is told to read the text.")
     if saved.exists():
-        st.markdown("**A second test with 20 texts written by two other people:** all 10 problems were found, with 4 false alarms in 10 harmless texts.")
+        st.markdown("**Newest test, 20 new texts by two other people, with the second look:** all 10 problems were found, with 3 false alarms in 10 harmless texts "
+                    "(5 without the second look). This is a small test, so other texts can give different numbers. The numbers above are from before the second look.")
     st.download_button("Download the results", json.dumps(out, indent=1), "text_results.json", "application/json")
     st.dataframe(pd.DataFrame(out["rows"])[["text", "problem", "concern", "reason", "rule"]], hide_index=True, width="stretch")
 

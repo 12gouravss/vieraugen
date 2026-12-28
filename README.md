@@ -142,7 +142,20 @@ Real invoices will be messier than sample files, and many samples are similar to
 The planted mistakes match the checks, so this shows that the checks work, not that every real mistake would be found.
 Problems visible only in free text were missed in 98% of cases. That is the job of the language model.
 
-**Language model**, Qwen2.5 14B running locally with Ollama on a laptop. Half of the texts in each test have a hidden problem:
+**Language model**, Qwen2.5 14B running locally with Ollama on a laptop.
+
+The main test uses 20 new texts by two people who had not written any before, 10 of them with a hidden problem. The instructions, the company rules and the condition for keeping the second look were fixed before the run:
+
+| 20 new texts | Without second look | With second look |
+|---|---|---|
+| Problems found | 10 of 10 | 10 of 10 |
+| False alarms | 5 of 10 | 3 of 10 |
+
+With only 10 texts of each kind, the true rates can be quite different: 72 to 100% of problems found and 11 to 60% false alarms (95% intervals).
+All three false alarms were among the four harmless texts that fit a workflow of the demo. One was a plain misreading. In the other two, the text did not match the made-up request it was attached to, which may have caused the warning. They still count as false alarms.
+One problem was found for a wrong reason: a complaint that should be closed to improve the figures was called a possible safety issue.
+
+**Earlier tests**, before the second look was added. Half of the texts in each test have a hidden problem:
 
 | | Own test, 36 texts | Texts by two other people, 20 texts |
 |---|---|---|
@@ -150,7 +163,7 @@ Problems visible only in free text were missed in 98% of cases. That is the job 
 | False alarms | 3 of 18 | 4 of 10 |
 | Found by the written checks alone | 0 of 18 | 0 of 10 |
 
-These numbers are from before the second look was added. The instructions to the model were not changed between the tests. The problems from the other people were often stated more openly, which makes them easier to find.
+The instructions to the model were not changed between the tests. The problems from the other people were often stated more openly, which makes them easier to find.
 Two of their four false alarms confused shared folders or calendars with a shared login. The other two were tasks that the demo has no workflow for.
 
 In the first run of the own test, 7 texts got no answer, because of timeouts, crashes and a model that got stuck with its tools. After technical fixes, only those texts were asked again.
@@ -158,7 +171,9 @@ Five of them were answered only by a last, simple question without tools. The mo
 
 The problems missed in the own test were a replaced invoice, a request to skip the approval, an item still in daily use and an own repair.
 Its three false alarms were misread company rules, such as treating every mention of a discount as a problem.
-Both tests are small, so other texts can give different numbers. When there is no answer, the reviewer is told to read the text.
+With the second look and two clearer rules, the same 56 texts give 22 instead of 24 of 28 problems and 3 instead of 7 false alarms in 28. These texts were used to improve the rules, so this is no fair test. The two lost warnings are still shown as hints.
+
+All tests are small, so other texts can give different numbers. When there is no answer, the reviewer is told to read the text.
 
 **EEG tiredness model**, always tested on a person it had never seen (15 people, 25 sessions, 5,248 examples):
 
@@ -200,8 +215,7 @@ Below about 80% accuracy, the simple high-risk rule is better. The EEG model is 
 
 ## Next steps
 
-- Measure the second look with new texts from other people
-- Try real e-invoices from a small company
+- Try it next to the normal process of a small company, with real e-invoices and requests
 - Study with volunteers to replace the assumed numbers
 
 ## Data
