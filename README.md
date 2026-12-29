@@ -107,7 +107,7 @@ The function can be a tool of any AI agent, such as LangChain, CrewAI or your ow
 | From | How |
 |---|---|
 | n8n | Import `connect/n8n_workflow.json`, add a *Header Auth* credential (`x-api-key` and your automation key) and set the address in the *Settings* step |
-| Claude and other MCP apps | Start `mcp_server.py` with `VIERAUGEN_URL` and `VIERAUGEN_KEY` |
+| Apps that support MCP | Start `mcp_server.py` with `VIERAUGEN_URL` and `VIERAUGEN_KEY` |
 | E-invoices | `POST /einvoice` with the XML or PDF file as the body |
 | Anything else | `POST /actions/{workflow}`, then `GET /actions/{id}?wait=30`. Documentation at `/docs` |
 
