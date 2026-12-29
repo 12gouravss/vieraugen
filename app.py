@@ -1,4 +1,3 @@
-import html
 import json
 import os
 import time
@@ -8,6 +7,7 @@ import altair as alt
 import pandas as pd
 import streamlit as st
 
+import look
 from vieraugen import einvoice
 from vieraugen.demo_data import Demo
 from vieraugen.policy import TEXT
@@ -20,31 +20,13 @@ ROOT = Path(__file__).parent
 SHARED = os.environ.get("VIERAUGEN_DB")      # set: work on the same database as the API
 
 st.set_page_config(page_title="VierAugen", page_icon="👀", layout="wide")
-st.markdown("""<style>
-@import url('https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800&display=swap');
-html, body, .stApp, .stMarkdown, button, input, textarea {font-family: Archivo, Arial, sans-serif;}
-.block-container {padding-top: 3.2rem; max-width: 1180px;}
-h1 {font-weight: 800; letter-spacing: -.02em;} h2, h3 {font-weight: 800;}
-.eyes {display:grid; grid-template-columns: 1fr 1fr; border: 2px solid #172A3A; margin: .4rem 0 1rem;}
-.eyes > div {padding: 1rem 1.2rem;} .eyes > div + div {border-left: 2px solid #172A3A;}
-.eyes b {display:block; font-size: 1.5rem; line-height: 1.2;}
-.go {background:#CDEBD8;} .warn {background:#F2C230;} .stop {background:#F7C9C2;} .wait {background:#DCE8F0;}
-table.cmp {width:100%; border-collapse: collapse; font-size: 1rem;}
-table.cmp th {text-align:left; border-bottom: 2px solid #172A3A; padding:.45rem .6rem;}
-table.cmp td {border-bottom: 1px solid #C9D5DD; padding:.5rem .6rem; overflow-wrap:anywhere;}
-table.cmp tr.hit td {background:#F2C230; font-weight:600;}
-@media (max-width: 640px) {.eyes {grid-template-columns:1fr;} .eyes > div + div {border-left:0; border-top:2px solid #172A3A;}}
-</style>""", unsafe_allow_html=True)
+st.html(look.CSS)
 
 S = st.session_state
 
 
 def show(v):
     return "" if v is None else f"{v:,.2f}" if isinstance(v, float) else str(v)
-
-
-def ESC(v):
-    return html.escape(show(v))
 
 
 def show_choice(text):
@@ -55,9 +37,8 @@ def show_choice(text):
         return text
 
 
-STATUS = {"approved": "Approved", "rejected": "Rejected", "waiting": "Waiting", "waiting_second": "Waiting for a second person",
-          "test_caught": "Test caught", "test_missed": "Test missed"}
-
+STAMPS = {"approved": ("ok", "Approved", "The action may run now."), "rejected": ("no", "Rejected", "The action will not run."),
+          "waiting_second": ("more", "Second person", "One approval is not enough here. Another person has to look at it too.")}
 
 
 def setting(name):
@@ -105,8 +86,7 @@ if SHARED:
     PAGES = ["Review desk", "Check an e-invoice", "Results and log", "Tiredness model", "Connect"]
 
 with st.sidebar:
-    st.title("VierAugen")
-    st.caption("Four eyes for AI automations")
+    st.html(look.logo())
     page = st.radio("Go to", PAGES, key="page")
     st.divider()
     if SHARED:
@@ -138,9 +118,9 @@ def page_choose():
     flows = ["supplier_payment", "customer_refund", "access_request"]
     for col, w in zip(st.columns(len(flows)), flows):
         wf = svc.verifiers[w].wf
-        with col, st.container(border=True):
+        with col, st.container(border=True, height="stretch", key=f"card_{w}"):
             st.caption(wf["department"])
-            st.subheader(wf["name"])
+            st.subheader(wf["name"], anchor=False)
             st.markdown(f"{len(wf['checks'])} written checks" + (" and a model that spots unusual amounts" if wf.get("unusual") else ""))
             if st.button("Send 12 actions", key=f"go_{w}", type="primary", width="stretch"):
                 with st.spinner("The agent is verifying"):
@@ -151,10 +131,7 @@ def page_choose():
         st.success(f"{S.sent[0]}: 12 actions verified. {S.sent[1]} are waiting on the review desk.")
         st.button("Open the review desk", on_click=lambda: S.update(page="Review desk", sent=None))
     st.subheader("How much checking is needed")
-    st.markdown("""| | Reviewer alert | Reviewer tired or unclear |
-|---|---|---|
-| **Low risk** | One approval | One approval and a check question |
-| **High risk** | One approval with evidence | A second person must approve |""")
+    st.html(look.matrix())
 
 
 def compare(row):
@@ -162,12 +139,10 @@ def compare(row):
     record = verifier.record_for(row["item"]) or {}
     marked = {f["field"] for f in row["result"]["findings"]}
     label = (wf.get("reference") or {}).get("label")
-    body = "".join(
-        f"<tr class='{'hit' if f in marked else ''}'><td>{ESC(name)}</td><td>{ESC(row['item'][f])}</td>"
-        + (f"<td>{ESC(record.get(f, ', '.join(record.get('allowed_systems', [])) if f == 'system' else ''))}</td>" if label else "")
-        + "</tr>" for f, name in wf["fields"].items())
-    head = "<tr><th>Detail</th><th>Requested</th>" + (f"<th>{ESC(label)}</th>" if label else "") + "</tr>"
-    st.markdown(f"<table class='cmp'>{head}{body}</table>", unsafe_allow_html=True)
+    rows = [(f in marked, name, show(row["item"][f]))
+            + ((show(record.get(f, ", ".join(record.get("allowed_systems", [])) if f == "system" else "")),) if label else ())
+            for f, name in wf["fields"].items()]
+    st.html(look.table(["Detail", "Requested"] + ([label] if label else []), rows))
 
 
 def page_review():
@@ -176,8 +151,8 @@ def page_review():
         st.info("Enter your name on the left to start.")
         return
     if S.get("feedback"):
-        kind, text = S.pop("feedback")
-        getattr(st, kind)(text)
+        kind, word, text = S.pop("feedback")
+        st.html(look.stamp(kind, word, text))
     queue = svc.queue(reviewer)
     if not queue:
         other = svc.queue()
@@ -198,18 +173,14 @@ def page_review():
     st.caption(f"{len(queue)} waiting for you. Some items can be attention tests: the agent stays silent and you should spot the mistake.")
     st.header(wf["action"].format(**{k: show(v) for k, v in row["item"].items()}))
     risk_note = f"{len(res['findings'])} finding(s)" if res["findings"] else ("High value" if res["valuable"] else "No problem found by the agent")
-    state = {"alert": ("go", "You seem alert"), "tired": ("warn", "You seem tired"), "unclear": ("wait", "Not enough data yet")}[reading.state]
-    st.markdown(f"<div class='eyes'><div class='{'stop' if res['risk'] == 'high' else 'go'}'>The action<b>"
-                f"{'High' if res['risk'] == 'high' else 'Low'} risk</b>{ESC(risk_note)}</div>"
-                f"<div class='{state[0]}'>The reviewer<b>{state[1]}</b>{ESC('. '.join(reading.reasons))}</div></div>",
-                unsafe_allow_html=True)
+    says = {"alert": "You seem alert", "tired": "You seem tired", "unclear": "Not enough data yet"}[reading.state]
+    st.html(look.status(res["risk"], risk_note, reading.state, says, ". ".join(reading.reasons), second or rule == "second_person"))
     left, right = st.columns([3, 2], gap="large")
     with left:
         compare(row)
     with right:
         for f in res["findings"]:
-            st.markdown(f"<b>{dict(high='Stop', medium='Look').get(f['severity'], 'Hint')}:</b> {ESC(f['message'])}"
-                        + (" <i>(language model)</i>" if f.get("source") else ""), unsafe_allow_html=True)
+            st.html(look.note(f["severity"], f["message"], bool(f.get("source"))))
         read = res.get("text_check", {})
         if read.get("concern") == "unavailable" or read.get("unsure"):
             st.warning("The text agent is not sure about this item. Please read the text yourself.")
@@ -228,15 +199,15 @@ def page_review():
             try:
                 out = svc.decide(row["id"], reviewer, ok, time.time() - S.opened_at, answer, signal)
             except DecisionError as e:
-                S.feedback = ("error", str(e))
+                S.feedback = ("no", "Not possible", str(e))
                 return
             if out["is_test"]:
-                S.feedback = (("error", "That was an attention test with a planted mistake, and it was approved. Nothing was executed.")
-                              if ok else ("success", "Well spotted. That was an attention test."))
+                S.feedback = (("no", "Missed", "That was an attention test with a planted mistake, and it was approved. Nothing was executed.")
+                              if ok else ("ok", "Well spotted", "That was an attention test."))
             elif out["answer_wrong"]:
-                S.feedback = ("warning", "The answer was wrong, so a second person will check this action.")
+                S.feedback = ("more", "Second person", "The answer was wrong, so a second person will check this action.")
             else:
-                S.feedback = ("success" if ok else "info", STATUS[out["status"]] + ".")
+                S.feedback = STAMPS[out["status"]]
 
         a, b = st.columns(2)
         a.button("Approve", type="primary", width="stretch", on_click=act, args=(True,),
@@ -266,17 +237,13 @@ def page_invoice():
         return
     found, item = einvoice.check(inv), einvoice.to_item(inv)
     bad = any(f["severity"] == "high" for f in found)
-    head = ("stop", "Do not pay yet") if bad else ("warn", "Please look at this") if found else ("go", "No problem found")
-    st.markdown(f"<div class='eyes'><div class='{head[0]}'>Result<b>{head[1]}</b>{len(found)} finding(s)</div>"
-                f"<div class='wait'>Amount to pay<b>{ESC(item['amount'])} {ESC(item['currency'])}</b>{ESC(item['supplier'])}</div></div>",
-                unsafe_allow_html=True)
-    for f in found:
-        st.markdown(f"<b>{'Stop' if f['severity'] == 'high' else 'Look'}:</b> {ESC(f['message'])}", unsafe_allow_html=True)
+    kind, word = ("no", "Do not pay") if bad else ("more", "Please look") if found else ("ok", "No problem")
+    st.html(look.verdict(kind, word, f"{len(found)} finding(s)", "Amount to pay", f"{show(item['amount'])} {item['currency']}", str(item["supplier"])))
+    st.html("".join(look.note(f["severity"], f["message"]) for f in found) or "<span></span>")
     marked = {f["field"] for f in found}
     wf = svc.verifiers.get("e_invoice")
     names = wf.wf["fields"] if wf else {k: k for k in item}
-    rows = "".join(f"<tr class='{'hit' if k in marked else ''}'><td>{ESC(names.get(k, k))}</td><td>{ESC(v)}</td></tr>" for k, v in item.items())
-    st.markdown(f"<table class='cmp'><tr><th>Detail</th><th>Machine data, which your software books</th></tr>{rows}</table>", unsafe_allow_html=True)
+    st.html(look.table(["Detail", "Machine data, which your software books"], [(k in marked, names.get(k, k), show(v)) for k, v in item.items()]))
     if wf and st.button("Send to the review desk", type="primary"):
         svc.submit("e_invoice", item, findings=found)
         st.success("Sent. A person has to approve it before it can be paid.")
@@ -329,15 +296,7 @@ def page_results():
     sim = pd.DataFrame(data["simulation"])
     sim["name"] = [names.get(r.rule, f"VierAugen, {r.detector:.0%} accurate tiredness detection") for r in sim.itertuples()]
     sim = sim[(sim.rule != "vieraugen") | sim.detector.isin([0.5, 0.8, 1.0])]
-    sim["group"] = ["VierAugen" if r == "vieraugen" else "Simple rule" for r in sim.rule]
-    y = alt.Y("name:N", sort=None, title=None, axis=alt.Axis(labelLimit=380, labelFontSize=13))
-    base = alt.Chart(sim).encode(y=y, x=alt.X("slipped:Q", title="Bad actions that were approved", axis=alt.Axis(format="%"),
-                                                      scale=alt.Scale(domain=[0, 0.23])))
-    st.altair_chart((base.mark_bar(size=22).encode(
-        color=alt.Color("group:N", title=None, scale=alt.Scale(domain=["VierAugen", "Simple rule"], range=["#1F5F8B", "#9FB3C1"])),
-        tooltip=["name", alt.Tooltip("slipped:Q", format=".1%"), alt.Tooltip("reviews_per_item:Q", format=".2f")])
-        + base.mark_text(align="left", dx=5, fontSize=13, color="#172A3A").encode(text=alt.Text("slipped:Q", format=".1%"))
-    ).properties(height=250), width="stretch")
+    st.html(look.bars("Bad actions that were approved", list(zip(sim.name, sim.slipped, sim.rule == "vieraugen"))))
     v80 = sim[(sim.rule == "vieraugen") & (sim.detector == 0.8)].iloc[0]
     risk = sim[sim.rule == "risk"].iloc[0]
     st.markdown(f"The simple rule of sending every high-risk action to a second person lets {risk.slipped:.1%} through. "
@@ -439,10 +398,10 @@ def page_eeg():
     x = alt.X("minute:Q", title="Minute of the drive")
     y = alt.Y("tired:Q", title="Chance of tiredness (EEG)", axis=alt.Axis(format="%"), scale=alt.Scale(domain=[0, 1]))
     base = alt.Chart(d)
-    st.altair_chart((base.mark_line(color="#9FB3C1").encode(x=x, y=y) + base.mark_circle(size=70, opacity=1).encode(
-        x=x, y=y, color=alt.Color("Reaction time says:N", scale=alt.Scale(domain=["Alert", "Tired"], range=["#1F5F8B", "#E8A400"])),
+    st.altair_chart((base.mark_line(color="#A3B8A3").encode(x=x, y=y) + base.mark_circle(size=70, opacity=1).encode(
+        x=x, y=y, color=alt.Color("Reaction time says:N", scale=alt.Scale(domain=["Alert", "Tired"], range=["#1C6240", "#D17A00"])),
         tooltip=["minute", alt.Tooltip("tired:Q", format=".0%"), "Reaction time says"])
-        + alt.Chart(pd.DataFrame({"y": [0.5]})).mark_rule(strokeDash=[5, 4], color="#172A3A").encode(y="y:Q")).properties(height=300), width="stretch")
+        + alt.Chart(pd.DataFrame({"y": [0.5]})).mark_rule(strokeDash=[5, 4], color="#141C17").encode(y="y:Q")).properties(height=300), width="stretch")
     st.caption("Data: Cao et al. (2019), Multi-channel EEG recordings during a sustained-attention driving task, Scientific Data 6:19, "
                "doi.org/10.1038/s41597-019-0027-4. Driving is not office work, so this does not show that the model works for reviewers. "
                "Brain data is very sensitive. This project uses only public recordings and is not meant for monitoring employees.")

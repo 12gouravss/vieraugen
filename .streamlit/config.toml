@@ -1,9 +1,18 @@
 [theme]
 base = "light"
-primaryColor = "#1F5F8B"
-backgroundColor = "#FFFFFF"
-secondaryBackgroundColor = "#EEF3F6"
-textColor = "#172A3A"
+primaryColor = "#1C6240"
+backgroundColor = "#E8F0E5"
+secondaryBackgroundColor = "#FBFCF7"
+textColor = "#141C17"
+linkColor = "#17543A"
+borderColor = "#8FA592"
+baseRadius = "none"
+font = "'IBM Plex Sans Condensed':https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Condensed:wght@400;500;600;700&display=swap, sans-serif"
+codeFont = "'IBM Plex Mono':https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&display=swap, monospace"
+headingFontWeights = 700
+[theme.sidebar]
+backgroundColor = "#D3E2CF"
+secondaryBackgroundColor = "#FBFCF7"
 [browser]
 gatherUsageStats = false
 [runner]
