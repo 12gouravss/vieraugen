@@ -3,6 +3,7 @@
 Needs LLM_API_KEY, or LLM_BASE_URL for a model on your own computer.
 --retry repeats only the texts that got no answer last time. Answers that exist are never asked again.
 The texts were written before the first run and are not used in the prompt.
+--rules also compares the company rules one by one when the first look finds nothing. The result shows both, with and without it.
 --cases FILE.csv tests other texts. Columns: workflow, text, problem (yes or no),
 and if wanted request (number of the demo request it belongs to) and language. Saved next to the file as FILE_results.json.
 """
@@ -68,24 +69,30 @@ def run(agent, progress=lambda share: None, before=None, cases=None):
         except Unavailable as e:
             out = dict(concern="unavailable", reason=str(e))
         rows.append({**case, "rules_only": rules_only, "concern": out["concern"], "reason": out.get("reason", ""), "rule": out.get("rule", ""),
-                     **({"second_look": out["second_look"]} if "second_look" in out else {}), **({"second_run": True} if before else {})})
+                     **({"second_look": out["second_look"]} if "second_look" in out else {}),
+                     **({"found_by": out["found_by"]} if "found_by" in out else {}), **({"second_run": True} if before else {})})
         progress((n + 1) / len(cases))
     done = [r for r in rows if r["concern"] != "unavailable"]
     bad, good = [r for r in done if r["problem"]], [r for r in done if not r["problem"]]
-    return dict(model=agent.model, answered=len(done), total=len(rows), problems=len(bad), harmless=len(good), tokens=agent.tokens + (before or {}).get("tokens", 0),
+    warned = lambda some, *how: sum(r["concern"] in how and "found_by" not in r for r in some)  # noqa: E731
+    return dict(model=agent.model, rule_check=agent.rule_check, found_without_rules=warned(bad, "ask", "stop"),
+                false_alarms_without_rules=warned(good, "ask", "stop"), answered=len(done), total=len(rows), problems=len(bad), harmless=len(good), tokens=agent.tokens + (before or {}).get("tokens", 0),
                 answered_first_run=(before or {}).get("answered_first_run", (before or {}).get("answered", len(done))),
                 found=sum(r["concern"] in ("ask", "stop") for r in bad), false_alarms=sum(r["concern"] in ("ask", "stop") for r in good),
-                found_first_look=sum(r["concern"] != "none" for r in bad), false_alarms_first_look=sum(r["concern"] != "none" for r in good), rows=rows)
+                found_first_look=warned(bad, "hint", "ask", "stop"), false_alarms_first_look=warned(good, "hint", "ask", "stop"), rows=rows)
 
 
 if __name__ == "__main__":
     agent = TextAgent.from_settings()
     if not agent:
         sys.exit("Set LLM_API_KEY first.")
+    agent.rule_check = "--rules" in sys.argv
     path, before, cases = ROOT / "experiments" / "text_results.json", None, None
     if "--cases" in sys.argv:
         source = Path(sys.argv[sys.argv.index("--cases") + 1])
         path, cases = source.with_name(source.stem + "_results.json"), read_cases(source)
+    if agent.rule_check:
+        path = path.with_name(path.name.replace("results", "rules_results"))
     if "--retry" in sys.argv:
         before = json.loads(path.read_text())
         if before["model"] != agent.model:
@@ -100,6 +107,8 @@ if __name__ == "__main__":
         sys.exit(f"The model gave no usable answer: {result['rows'][0]['reason']}. Is Ollama running and the model name right?")
     print(f"Problems found: {result['found']} of {result['problems']}   (without the second look: {result['found_first_look']})")
     print(f"False alarms:   {result['false_alarms']} of {result['harmless']}   (without the second look: {result['false_alarms_first_look']})")
+    if agent.rule_check:
+        print(f"Without the rule check: {result['found_without_rules']} problems found, {result['false_alarms_without_rules']} false alarms")
     for name, g in groups(result["rows"]).items():
         print(f"  {name}: {g['found']} of {g['problems']} problems, {g['false_alarms']} of {g['harmless']} false alarms")
     print(f"Unanswered:     {result['total'] - result['answered']}")

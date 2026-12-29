@@ -227,3 +227,41 @@ def test_text_files_fit_their_requests(name):
     out = run(agent(*[answer("report", concern="none", reason="", quote="", rule="")] * 60), cases=cases)
     assert out["answered"] == 60 and not any(r["rules_only"] for r in out["rows"])
     assert groups(out["rows"])["German"] == dict(problems=6, found=0, harmless=6, false_alarms=0)
+
+
+def plain(**content):
+    return httpx.Response(200, json={"choices": [{"message": {"role": "assistant", "content": json.dumps(content)}}]})
+
+
+NOTHING = answer("report", concern="none", reason="", quote="", rule="")
+
+
+def broken(quote, rule="PAY-1", state="broken"):
+    return plain(meaning="Less arrived than ordered.", rules=[dict(id="PAY-2", state="no", quote=""), dict(id=rule, state=state, quote=quote)])
+
+
+def test_rule_by_rule_finds_what_the_first_look_missed():
+    text = item(note="It was enough for 40 guests, we had ordered for 60.")[1]
+    a = agent(NOTHING, broken("we had ordered for 60"), plain(verdict="right"), second=True)
+    a.rule_check = True
+    out = a.check(FLOW, text)
+    assert (out["concern"], out["rule"], out["found_by"], out["second_look"]) == ("stop", "PAY-1", "rules", True)
+    assert "PAY-5" in a.seen[1]["messages"][1]["content"]           # every rule is shown, not only the best matches
+    assert agent(NOTHING).check(FLOW, text)["concern"] == "none"    # off by default
+
+
+@pytest.mark.parametrize("reply", [broken("a quote that is not there"), broken("all fine", rule="PAY-99"), broken("all fine", state="fine"),
+                                   broken(""), httpx.Response(400), plain(rules="broken"), plain(rules=["broken"])])
+def test_rule_by_rule_needs_a_real_quote_and_rule(reply):
+    a = agent(NOTHING, reply)
+    a.rule_check = True
+    assert a.check(FLOW, item(note="All fine.")[1])["concern"] == "none"
+
+
+def test_text_check_shows_results_without_the_rule_check():
+    from experiments.text_check import run
+    cases = [dict(workflow="supplier_payment", text="Two boxes are missing.", problem=True), dict(workflow="supplier_payment", text="All fine.", problem=False)]
+    a = agent(NOTHING, broken("missing"), NOTHING, broken("", state="no"))
+    a.rule_check = True
+    out = run(a, cases=cases)
+    assert (out["found"], out["found_without_rules"], out["false_alarms"], out["false_alarms_without_rules"]) == (1, 0, 0, 0)

@@ -215,7 +215,8 @@ Below about 80% accuracy, the simple high-risk rule is better. The EEG model is 
 
 ## Next steps
 
-- Reduce false alarms with the 120 practice texts in `experiments/`. They were written with the help of AI and have simple patterns: a plain word counter trained on one half gets 73% of the other half right (50% is guessing). So they are for finding mistakes, not for proving accuracy
+- Find more of the hidden problems. On the first 60 practice texts, the model found 24 of 30 problems with 3 false alarms in 30. Four of the six missed problems broke a rule without using its words, such as food for 40 guests when 60 were ordered. So a new check goes through the company rules one by one when the first look finds nothing. It is switched off until a test on the second 60 practice texts shows that it finds more problems with at most one more false alarm: `python experiments/text_check.py --cases experiments/practice_texts_2.csv --rules`
+- The 120 practice texts in `experiments/` are synthetic and have simple patterns: a plain word counter trained on one half gets 73% of the other half right (50% is guessing). So they are for finding mistakes, not for proving accuracy
 - Final test with texts by other people, where a second person marks the problems without seeing the answers of the writer
 - Try it next to the normal process of a small company, with real e-invoices and requests
 - Study with volunteers to replace the assumed numbers
