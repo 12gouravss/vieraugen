@@ -6,8 +6,8 @@
 
 ![Review desk](media/review-desk.png)
 
-AI agents now pay invoices, refund customers and grant system access. Most of them end with "a person approves it".
-But people who approve hundreds of actions get tired and start clicking. VierAugen checks the action **and** protects the review.
+AI agents can now pay invoices, refund customers and give people system access. At the end, a person is supposed to approve it.
+But after a few hundred approvals people get tired and just click yes. So VierAugen checks the action, and it also checks if the reviewer is still paying attention.
 
 The name comes from the *Vier-Augen-Prinzip*, the German rule that two people check important decisions.
 
