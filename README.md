@@ -1,5 +1,7 @@
 # VierAugen: fatigue-aware approval for AI automations
 
+[![Tests](https://github.com/12gouravss/vieraugen/actions/workflows/tests.yml/badge.svg)](https://github.com/12gouravss/vieraugen/actions/workflows/tests.yml)
+
 **[Live demo](https://vieraugen-a8cbeddk3ovbhqurz7t9aq.streamlit.app/)**
 
 ![Review desk](media/review-desk.png)
