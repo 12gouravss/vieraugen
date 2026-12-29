@@ -4,7 +4,7 @@ Safety by design:
 - its tools only read. It cannot approve, pay or change anything
 - it can raise the risk of an action but never lower it, so a tricked model cannot make an action look safer
 - a second look may turn the model's own warning into a hint. The hint stays visible, and written checks are never touched
-- if the first look finds nothing, the rules can be compared one by one (rule_check, off until tests show that it helps)
+- if the first look finds nothing, the rules are compared one by one (rule_check)
 - the text is passed as data, a reported quote must really occur in it, and a cited rule must exist
 Any OpenAI-compatible service works. Settings: LLM_API_KEY, LLM_BASE_URL, LLM_MODEL.
 """
@@ -71,7 +71,7 @@ class TextAgent:
     pause = 3
 
     def __init__(self, key, base_url="https://api.groq.com/openai/v1", model="openai/gpt-oss-120b", client=None, max_steps=4,
-                 daily_limit=300, policies=FOLDER, second_look=True, rule_check=False):
+                 daily_limit=300, policies=FOLDER, second_look=True, rule_check=True):
         self.second_look, self.rule_check = second_look, rule_check
         self.model, self.max_steps, self.daily_limit = model, max_steps, daily_limit
         self.policies = policies

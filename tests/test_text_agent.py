@@ -24,7 +24,7 @@ def agent(*answers, second=False):
     def reply(request):
         seen.append(json.loads(request.content))
         return left.pop(0)
-    a = TextAgent("k", client=httpx.Client(transport=httpx.MockTransport(reply)), second_look=second)
+    a = TextAgent("k", client=httpx.Client(transport=httpx.MockTransport(reply)), second_look=second, rule_check=False)
     a.seen = seen
     return a
 
@@ -247,7 +247,7 @@ def test_rule_by_rule_finds_what_the_first_look_missed():
     out = a.check(FLOW, text)
     assert (out["concern"], out["rule"], out["found_by"], out["second_look"]) == ("stop", "PAY-1", "rules", True)
     assert "PAY-5" in a.seen[1]["messages"][1]["content"]           # every rule is shown, not only the best matches
-    assert agent(NOTHING).check(FLOW, text)["concern"] == "none"    # off by default
+    assert agent(NOTHING).check(FLOW, text)["concern"] == "none"    # switched off
 
 
 @pytest.mark.parametrize("reply", [broken("a quote that is not there"), broken("all fine", rule="PAY-99"), broken("all fine", state="fine"),

@@ -3,7 +3,8 @@
 Needs LLM_API_KEY, or LLM_BASE_URL for a model on your own computer.
 --retry repeats only the texts that got no answer last time. Answers that exist are never asked again.
 The texts were written before the first run and are not used in the prompt.
---rules also compares the company rules one by one when the first look finds nothing. The result shows both, with and without it.
+The company rules are compared one by one when the first look finds nothing. The result shows both, with and without that.
+--no-rules switches it off, which is faster.
 --cases FILE.csv tests other texts. Columns: workflow, text, problem (yes or no),
 and if wanted request (number of the demo request it belongs to) and language. Saved next to the file as FILE_results.json.
 """
@@ -79,14 +80,15 @@ def run(agent, progress=lambda share: None, before=None, cases=None):
                 false_alarms_without_rules=warned(good, "ask", "stop"), answered=len(done), total=len(rows), problems=len(bad), harmless=len(good), tokens=agent.tokens + (before or {}).get("tokens", 0),
                 answered_first_run=(before or {}).get("answered_first_run", (before or {}).get("answered", len(done))),
                 found=sum(r["concern"] in ("ask", "stop") for r in bad), false_alarms=sum(r["concern"] in ("ask", "stop") for r in good),
-                found_first_look=warned(bad, "hint", "ask", "stop"), false_alarms_first_look=warned(good, "hint", "ask", "stop"), rows=rows)
+                found_first_look=sum(r["concern"] in ("hint", "ask", "stop") for r in bad),
+                false_alarms_first_look=sum(r["concern"] in ("hint", "ask", "stop") for r in good), rows=rows)
 
 
 if __name__ == "__main__":
     agent = TextAgent.from_settings()
     if not agent:
         sys.exit("Set LLM_API_KEY first.")
-    agent.rule_check = "--rules" in sys.argv
+    agent.rule_check = "--no-rules" not in sys.argv
     path, before, cases = ROOT / "experiments" / "text_results.json", None, None
     if "--cases" in sys.argv:
         source = Path(sys.argv[sys.argv.index("--cases") + 1])

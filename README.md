@@ -157,6 +157,15 @@ With only 10 texts of each kind, the true rates can be quite different: 72 to 10
 All three false alarms were among the four harmless texts that fit a workflow of the demo. One was a plain misreading. In the other two, the text did not match the made-up request it was attached to, which may have caused the warning. They still count as false alarms.
 One problem was found for a wrong reason: a complaint that should be closed to improve the figures was called a possible safety issue.
 
+**Rule by rule.** In a first practice round, the model missed problems that broke a rule without using its words, such as food for 40 guests when 60 were ordered. So when the first look finds nothing, the agent now compares the text with every company rule, one after the other. I set the condition before the run: it stays only if it finds more problems with at most one more false alarm. On 60 new practice texts:
+
+| 60 practice texts | Without | With rule by rule |
+|---|---|---|
+| Problems found | 22 of 30 | 27 of 30 |
+| False alarms | 3 of 30 | 4 of 30 |
+
+It found five more problems, for example "I handed in my notice yesterday" in a request for more access. The new false alarm was a supplier with a new phone number and the same bank account. The practice texts are synthetic, so this compares two versions and does not prove how accurate the agent is on real texts. Harmless texts need one more question to the model, so the check takes longer.
+
 **Earlier tests**, before the second look was added. Half of the texts in each test have a hidden problem:
 
 | | Own test, 36 texts | Texts by two other people, 20 texts |
@@ -217,7 +226,7 @@ Below about 80% accuracy, the simple high-risk rule is better. The EEG model is 
 
 ## Next steps
 
-- Find more of the hidden problems. On the first 60 practice texts, the model found 24 of 30 problems with 3 false alarms in 30. Four of the six missed problems broke a rule without using its words, such as food for 40 guests when 60 were ordered. So a new check goes through the company rules one by one when the first look finds nothing. It is switched off until a test on the second 60 practice texts shows that it finds more problems with at most one more false alarm: `python experiments/text_check.py --cases experiments/practice_texts_2.csv --rules`
+- Find the problems that are still missed, such as a shared simple password or a printer who offers to redo wrong posters
 - The 120 practice texts in `experiments/` are synthetic and have simple patterns: a plain word counter trained on one half gets 73% of the other half right (50% is guessing). So they are for finding mistakes, not for proving accuracy
 - Final test with texts by other people, where a second person marks the problems without seeing the answers of the writer
 - Try it next to the normal process of a small company, with real e-invoices and requests
