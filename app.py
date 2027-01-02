@@ -267,9 +267,16 @@ def read_normal_pdf(data):
     agent, key = text_agent(), hashlib.sha256(data).hexdigest()
     if S.get("pdf_read", (None,))[0] == key:
         return S.pdf_read[1]
+    folder = ROOT / "examples" / "einvoices"
+    saved = folder / "plain_answer.json"
+    if not agent and saved.exists() and data == (folder / "plain.pdf").read_bytes():
+        answer, text = json.loads(saved.read_text()), reader.text_of(data)
+        st.info(f"This online demo has no language model. You see the saved answer of {answer['model']} for this sample. The checks run now.")
+        values, problems = reader.verify(answer["raw"], text)
+        return dict(values=values, problems=problems), text
     st.info("This is a normal PDF without machine data, so a language model has to read it.")
     if not agent:
-        st.caption("No language model is set up here. You can connect one on your own computer, see the README.")
+        st.caption("No language model is set up here. Try the sample PDF, or connect a model on your own computer, see the README.")
         return None
     st.caption(f"The text of the PDF is sent to the service that runs the model ({agent.model}).")
     if not st.button("Read it with the language model", type="primary"):
