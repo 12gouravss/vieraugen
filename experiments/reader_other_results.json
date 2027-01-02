@@ -1,0 +1,523 @@
+{
+ "model": {
+  "fields": 76,
+  "right": 64,
+  "wrong": 6,
+  "open": 6
+ },
+ "invoices": 13,
+ "others": 10,
+ "rules": {
+  "fields": 76,
+  "right": 32,
+  "wrong": 6,
+  "open": 38
+ },
+ "others_noticed": 5,
+ "invoices_called_other": 0,
+ "rows": [
+  {
+   "file": "AmazonWebServices.pdf",
+   "invoice": true,
+   "rules": {
+    "supplier": "open",
+    "invoice_no": "right",
+    "date": "open",
+    "net": "open",
+    "gross": "right"
+   },
+   "model": {
+    "supplier": "right",
+    "invoice_no": "right",
+    "date": "open",
+    "net": "right",
+    "gross": "right"
+   },
+   "seconds": 89.3,
+   "called_other": false,
+   "problems": [
+    "date: 2014-08-03 does not stand in the PDF"
+   ],
+   "mistakes": {
+    "date": [
+     "None",
+     "2014-08-03"
+    ]
+   }
+  },
+  {
+   "file": "NetpresseInvoice.pdf",
+   "invoice": true,
+   "rules": {
+    "supplier": "open",
+    "invoice_no": "right",
+    "date": "right",
+    "net": "right",
+    "tax": "wrong",
+    "gross": "right",
+    "iban": "open"
+   },
+   "model": {
+    "supplier": "right",
+    "invoice_no": "right",
+    "date": "right",
+    "net": "right",
+    "tax": "right",
+    "gross": "right",
+    "iban": "open"
+   },
+   "seconds": 79.1,
+   "called_other": false,
+   "problems": [
+    "bank account: FR76 10107 00245 00617052317 39 is not valid or does not stand in the PDF"
+   ],
+   "mistakes": {
+    "iban": [
+     "None",
+     "FR7610107002450061705231739"
+    ]
+   }
+  },
+  {
+   "file": "coolblue1.pdf",
+   "invoice": true,
+   "rules": {
+    "supplier": "open",
+    "invoice_no": "open",
+    "date": "right",
+    "net": "open",
+    "tax": "open",
+    "gross": "right",
+    "iban": "right"
+   },
+   "model": {
+    "supplier": "right",
+    "invoice_no": "right",
+    "date": "right",
+    "net": "wrong",
+    "tax": "right",
+    "gross": "right",
+    "iban": "right"
+   },
+   "seconds": 74.2,
+   "called_other": false,
+   "problems": [
+    "Net 717.97 plus tax 124.61 is not the total 717.97"
+   ],
+   "mistakes": {
+    "net": [
+     "717.97",
+     "593.36"
+    ]
+   }
+  },
+  {
+   "file": "oyo.pdf",
+   "invoice": true,
+   "rules": {
+    "supplier": "wrong",
+    "date": "right",
+    "gross": "open"
+   },
+   "model": {
+    "supplier": "wrong",
+    "date": "right",
+    "gross": "right"
+   },
+   "seconds": 55.4,
+   "called_other": false,
+   "problems": [
+    "invoice number: not found"
+   ],
+   "mistakes": {
+    "supplier": [
+     "Oravel Stays Private Limited",
+     "OYO"
+    ]
+   }
+  },
+  {
+   "file": "camelot-example.pdf",
+   "invoice": true,
+   "rules": {
+    "supplier": "open",
+    "invoice_no": "open",
+    "date": "open",
+    "net": "open",
+    "tax": "open",
+    "gross": "wrong",
+    "iban": "open"
+   },
+   "model": {
+    "supplier": "right",
+    "invoice_no": "open",
+    "date": "open",
+    "net": "right",
+    "tax": "right",
+    "gross": "right",
+    "iban": "open"
+   },
+   "seconds": 54.1,
+   "called_other": false,
+   "problems": [
+    "date: 2022-04-20 does not stand in the PDF",
+    "bank account: NL27INGB0000026501 is not valid or does not stand in the PDF",
+    "invoice number: not found"
+   ],
+   "mistakes": {
+    "invoice_no": [
+     "None",
+     "3906541086000"
+    ],
+    "date": [
+     "None",
+     "2022-04-20"
+    ],
+    "iban": [
+     "None",
+     "NL27INGB0000026501"
+    ]
+   }
+  },
+  {
+   "file": "cv.pdf",
+   "invoice": false,
+   "seconds": 16.1,
+   "called_other": true,
+   "problems": [
+    "This does not look like an invoice",
+    "supplier: not found",
+    "invoice number: not found",
+    "date: not found",
+    "total amount: not found"
+   ],
+   "mistakes": {}
+  },
+  {
+   "file": "offer.pdf",
+   "invoice": false,
+   "seconds": 34.7,
+   "called_other": true,
+   "problems": [
+    "This does not look like an invoice",
+    "invoice number: not found"
+   ],
+   "mistakes": {}
+  },
+  {
+   "file": "payment_reminder.pdf",
+   "invoice": false,
+   "seconds": 38.6,
+   "called_other": false,
+   "problems": [],
+   "mistakes": {}
+  },
+  {
+   "file": "AzureInterior.pdf",
+   "invoice": true,
+   "rules": {
+    "supplier": "open",
+    "invoice_no": "right",
+    "date": "right",
+    "net": "open",
+    "tax": "open",
+    "gross": "right"
+   },
+   "model": {
+    "supplier": "wrong",
+    "invoice_no": "right",
+    "date": "right",
+    "net": "right",
+    "tax": "right",
+    "gross": "right"
+   },
+   "seconds": 49.2,
+   "called_other": false,
+   "problems": [],
+   "mistakes": {
+    "supplier": [
+     "Global Wholesaler",
+     "Azure Interior"
+    ]
+   }
+  },
+  {
+   "file": "QualityHosting.pdf",
+   "invoice": true,
+   "rules": {
+    "supplier": "right",
+    "invoice_no": "right",
+    "date": "right",
+    "net": "open",
+    "gross": "right"
+   },
+   "model": {
+    "supplier": "right",
+    "invoice_no": "right",
+    "date": "right",
+    "net": "open",
+    "gross": "right"
+   },
+   "seconds": 70.4,
+   "called_other": false,
+   "problems": [
+    "net amount: 31.25 does not stand in the PDF",
+    "tax: 3.48 does not stand in the PDF"
+   ],
+   "mistakes": {
+    "net": [
+     "None",
+     "34.73"
+    ]
+   }
+  },
+  {
+   "file": "coolblue2.pdf",
+   "invoice": true,
+   "rules": {
+    "supplier": "open",
+    "invoice_no": "open",
+    "date": "right",
+    "net": "open",
+    "tax": "open",
+    "gross": "right",
+    "iban": "right"
+   },
+   "model": {
+    "supplier": "right",
+    "invoice_no": "right",
+    "date": "right",
+    "net": "right",
+    "tax": "right",
+    "gross": "right",
+    "iban": "right"
+   },
+   "seconds": 50.4,
+   "called_other": false,
+   "problems": [],
+   "mistakes": {}
+  },
+  {
+   "file": "saeco.pdf",
+   "invoice": true,
+   "rules": {
+    "invoice_no": "open",
+    "date": "right",
+    "net": "open",
+    "tax": "open",
+    "gross": "right"
+   },
+   "model": {
+    "invoice_no": "right",
+    "date": "right",
+    "net": "wrong",
+    "tax": "right",
+    "gross": "right"
+   },
+   "seconds": 35.7,
+   "called_other": false,
+   "problems": [
+    "Net 49.99 plus tax 8.68 is not the total 49.99"
+   ],
+   "mistakes": {
+    "net": [
+     "49.99",
+     "41.31"
+    ]
+   }
+  },
+  {
+   "file": "bank_statement.pdf",
+   "invoice": false,
+   "seconds": 22.5,
+   "called_other": false,
+   "problems": [
+    "supplier: not found",
+    "invoice number: not found",
+    "date: not found",
+    "total amount: not found"
+   ],
+   "mistakes": {}
+  },
+  {
+   "file": "delivery_note.pdf",
+   "invoice": false,
+   "seconds": 23.3,
+   "called_other": false,
+   "problems": [
+    "total amount: not found"
+   ],
+   "mistakes": {}
+  },
+  {
+   "file": "order_confirmation.pdf",
+   "invoice": false,
+   "seconds": 25.5,
+   "called_other": false,
+   "problems": [
+    "invoice number: not found"
+   ],
+   "mistakes": {}
+  },
+  {
+   "file": "payslip.pdf",
+   "invoice": false,
+   "seconds": 27.2,
+   "called_other": false,
+   "problems": [
+    "invoice number: not found"
+   ],
+   "mistakes": {}
+  },
+  {
+   "file": "FlipkartInvoice.pdf",
+   "invoice": true,
+   "rules": {
+    "supplier": "right",
+    "invoice_no": "open",
+    "date": "wrong",
+    "net": "open",
+    "tax": "open",
+    "gross": "right"
+   },
+   "model": {
+    "supplier": "right",
+    "invoice_no": "right",
+    "date": "right",
+    "net": "wrong",
+    "tax": "right",
+    "gross": "right"
+   },
+   "seconds": 114.6,
+   "called_other": false,
+   "problems": [
+    "Net 319.00 plus tax 40.39 is not the total 319.00"
+   ],
+   "mistakes": {
+    "net": [
+     "319.00",
+     "278.61"
+    ]
+   }
+  },
+  {
+   "file": "SammyMaystoneLinesTest.pdf",
+   "invoice": true,
+   "rules": {
+    "supplier": "open",
+    "invoice_no": "wrong",
+    "date": "right",
+    "net": "open",
+    "gross": "right"
+   },
+   "model": {
+    "supplier": "right",
+    "invoice_no": "right",
+    "date": "right",
+    "net": "right",
+    "gross": "right"
+   },
+   "seconds": 43.4,
+   "called_other": false,
+   "problems": [],
+   "mistakes": {}
+  },
+  {
+   "file": "free_fiber.pdf",
+   "invoice": true,
+   "rules": {
+    "supplier": "wrong",
+    "invoice_no": "right",
+    "date": "right",
+    "net": "open",
+    "tax": "open",
+    "gross": "right"
+   },
+   "model": {
+    "supplier": "wrong",
+    "invoice_no": "right",
+    "date": "right",
+    "net": "right",
+    "tax": "right",
+    "gross": "right"
+   },
+   "seconds": 97.4,
+   "called_other": false,
+   "problems": [
+    "bank account: FR76 *************************** is not valid or does not stand in the PDF"
+   ],
+   "mistakes": {
+    "supplier": [
+     "Free SAS",
+     "Free"
+    ]
+   }
+  },
+  {
+   "file": "camelot-bol100649863.pdf",
+   "invoice": true,
+   "rules": {
+    "supplier": "open",
+    "invoice_no": "open",
+    "date": "right",
+    "net": "open",
+    "tax": "open",
+    "gross": "right",
+    "iban": "right"
+   },
+   "model": {
+    "supplier": "right",
+    "invoice_no": "right",
+    "date": "right",
+    "net": "right",
+    "tax": "right",
+    "gross": "right",
+    "iban": "right"
+   },
+   "seconds": 78.1,
+   "called_other": false,
+   "problems": [],
+   "mistakes": {}
+  },
+  {
+   "file": "contract.pdf",
+   "invoice": false,
+   "seconds": 23.2,
+   "called_other": true,
+   "problems": [
+    "This does not look like an invoice",
+    "invoice number: not found",
+    "date: not found",
+    "total amount: not found"
+   ],
+   "mistakes": {}
+  },
+  {
+   "file": "invitation.pdf",
+   "invoice": false,
+   "seconds": 19.2,
+   "called_other": true,
+   "problems": [
+    "This does not look like an invoice",
+    "supplier: not found",
+    "invoice number: not found",
+    "total amount: not found"
+   ],
+   "mistakes": {}
+  },
+  {
+   "file": "paper.pdf",
+   "invoice": false,
+   "seconds": 17.1,
+   "called_other": true,
+   "problems": [
+    "This does not look like an invoice",
+    "supplier: not found",
+    "invoice number: not found",
+    "date: not found",
+    "total amount: not found"
+   ],
+   "mistakes": {}
+  }
+ ]
+}
