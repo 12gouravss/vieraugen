@@ -16,7 +16,7 @@ from decimal import Decimal
 from pypdf import PdfReader
 from pypdf.errors import PyPdfError
 
-from .einvoice import INSTRUCTION, LIMIT, NotAnInvoice, amounts_in, clean, ibans_in, money
+from .einvoice import INSTRUCTION, LIMIT, NotAnInvoice, amounts_in, clean, ibans_in, money, valid_iban
 
 FIELDS = ("supplier", "invoice_no", "date", "order_no", "net", "tax", "gross", "currency", "iban")
 NEEDED = ("supplier", "invoice_no", "date", "gross")
@@ -41,6 +41,18 @@ order_no: the number of the customer's order
 net: the total before tax, after all discounts and extra charges. tax: the total tax amount, not the rate. gross: the total with tax. Negative for a credit note if it is written so
 currency: three letters such as EUR. iban: the bank account of the supplier
 Answer with one JSON object with exactly these keys."""
+
+INVOICE = r"(?:\w*rechnung(?!sadresse)|\w*invoice|facture|factuur|\w*gutschrift|credit note|avoir|(?:payment )?receipt|quittung)"
+OTHER = (r"(?:angebot|kostenvoranschlag|lieferschein|auftragsbestätigung|bestellbestätigung|zahlungserinnerung|mahnung|kontoauszug|entgeltabrechnung|"
+         r"gehaltsabrechnung|lohnabrechnung|mietvertrag|offer|quotation|quote|delivery note|order confirmation|payment reminder|bank statement|payslip|devis)")
+
+
+def other_title(text):
+    """A title such as 'Lieferschein', if no title says that it is an invoice. A model alone missed half of them."""
+    parts = [s.strip() for s in re.split(r"\n| {3,}", text)]
+    if any(re.match(INVOICE + r"\b", s, re.I) and not re.match(OTHER, s, re.I) for s in parts):
+        return None
+    return next((m[0] for s in parts[:25] if (m := re.match(OTHER + r"\b", s, re.I))), None)
 
 
 def text_of(data):
@@ -84,7 +96,7 @@ def dates_in(text):
     """All dates in the text as YYYY-MM-DD, in the order in which they appear. 03/04/2027 can be two dates, the European one comes first."""
     found = []
     for m in re.finditer(r"(?<!\d)(\d{4})-(\d{1,2})-(\d{1,2})(?!\d)|(?<!\d)(\d{1,2})[./-] ?(\d{1,2})[./-] ?(\d{4}|\d{2})(?!\d)|(?<!\d)(\d{1,2})\.? ([^\W\d_]{3,9})\.? (\d{4})"
-                         r"|([^\W\d_]{3,9})\.? (\d{1,2})(?:st|nd|rd|th)?, ?(\d{4})", text):
+                         r"|([^\W\d_]{3,9})\.? (\d{1,2})(?:st|nd|rd|th)? ?, ?(\d{4})", text):
         if m[1]:
             found.append(day(m[1], m[2], m[3]))
         elif m[4]:
@@ -102,7 +114,8 @@ def packed(text):
 
 def verify(raw, text):
     """Keeps only values that stand in the PDF. Returns (values, problems)."""
-    other = raw.get("document") == "other"
+    title = other_title(text)
+    other = title or raw.get("document") == "other"
     flat, shown, out, problems = packed(text), amounts_in(text), {}, []
 
     def drop(field, why):
@@ -125,7 +138,7 @@ def verify(raw, text):
                 drop(field, f"{value[:40]} does not stand in the PDF")
         elif field == "iban":
             out[field] = re.sub(r"\s", "", value).upper()
-            if out[field] not in ibans_in(text):
+            if out[field] not in ibans_in(text) and not (valid_iban(out[field]) and out[field].casefold() in flat):
                 drop(field, f"{value[:40]} is not valid or does not stand in the PDF")
         elif field == "currency":
             out[field] = {"€": "EUR", "$": "USD", "£": "GBP"}.get(value, value.upper())
@@ -137,7 +150,7 @@ def verify(raw, text):
     if None not in (net, tax, gross) and abs(net + tax - gross) > Decimal("0.02"):
         problems.append(dict(field="gross", message=f"Net {net} plus tax {tax} is not the total {gross}"))
     if other:
-        problems.insert(0, dict(field="document", message="This does not look like an invoice"))
+        problems.insert(0, dict(field="document", message="This does not look like an invoice" + (f". The title says '{title}'" if title else "")))
     for field in NEEDED:
         if out[field] is None and not any(p["field"] == field for p in problems):
             problems.append(dict(field=field, message=f"{LABELS[field]}: not found"))

@@ -155,7 +155,18 @@ Real invoices will be messier than sample files, and many samples are similar to
 The 7B model read every field right on 10 of 16 invoices. It needed about 60 seconds per invoice on a GitHub computer without a graphics card, the 3B model 29 seconds.
 Without the written checks the 7B model had 9 wrong values, the 3B model 14. The checks drop a value that is not in the PDF, but they cannot notice every mistake: on 3 invoices the 7B model had a wrong value and no special warning. So every invoice read this way goes to a person with the note to compare it with the PDF.
 I also let the model try again after a failed check. It took longer and changed at most one or two fields, so I left that out.
-These are only 16 invoices, some samples share a supplier with the ones I used for the instructions, and real invoices look different. Scans without text are refused.
+**Other PDFs.** I also tried 13 sample invoices from the open-source project [invoice2data](https://github.com/invoice-x/invoice2data), such as AWS, Coolblue and bol.com, in English, German, French and Dutch. And I made 10 PDFs that are no invoices, for example a payment reminder, an offer, a payslip and a CV.
+
+| | Result |
+|---|---|
+| Fields right, Qwen2.5 7B | 64 of 76 (6 wrong, 6 left empty) |
+| Fields right, simple rules | 32 of 76 (6 wrong, 38 left empty) |
+| Invoices wrongly called something else | 0 of 13 |
+| Other documents noticed by the model alone | 5 of 10 |
+
+The model took a payment reminder for an invoice and gave no warning. So a written check now looks at the title as well. It names 7 of the 10 documents, and the model had noticed the other 3. None of 47 real or sample invoices is stopped by it. I wrote this check after seeing the 10 documents, so it needs new ones for a fair test. The same is true for two small repairs after this run, a date style and an unusual way to write a bank account.
+
+In the first test there are only 16 invoices, some samples share a supplier with the ones I used for the instructions, and real invoices look different. Scans without text are refused.
 
 **Written checks**, 7,500 made-up actions: every planted mistake that a check covers was found, and 1.3% of correct actions were flagged by mistake.
 The planted mistakes match the checks, so this shows that the checks work, not that every real mistake would be found.

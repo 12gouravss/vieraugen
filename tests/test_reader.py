@@ -112,6 +112,18 @@ def test_other_documents_and_amounts_without_cents():
     assert any(f["severity"] == "high" for f in reader.findings(out, text))
 
 
+def test_titles_of_other_documents():
+    folder = ROOT / "experiments" / "other_pdfs"
+    found = {p.stem: reader.other_title(reader.text_of(p.read_bytes())) for p in folder.glob("*.pdf")}
+    assert {k for k, v in found.items() if not v} == {"cv", "invitation", "paper"}        # these have no such title, the model noticed them
+    assert reader.other_title(reader.text_of(PLAIN)) is None
+    assert reader.other_title("Rechnung 12   Lieferschein 7") is None
+
+
+def test_iban_with_unusual_spaces():
+    assert reader.verify(dict(iban="FR76 10107 00245 00617052317 39"), "IBAN : FR76 10107 00245 00617052317 39 - BIC")[0]["iban"] == "FR7610107002450061705231739"
+
+
 def test_api():
     assert post(None).status_code == 422
     assert post(FakeModel(Unavailable("down"))).status_code == 503
