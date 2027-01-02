@@ -7,5 +7,5 @@ pandas
 altair
 pyyaml
 httpx
-pypdf>=5
+pypdf>=5   # also reads the text of normal PDF invoices
 defusedxml
