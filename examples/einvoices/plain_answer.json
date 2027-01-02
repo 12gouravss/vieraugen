@@ -1,0 +1,14 @@
+{
+ "model": "qwen2.5:7b",
+ "raw": {
+  "supplier": "Rheintal Verpackung GmbH",
+  "invoice_no": "RV-2027-0114",
+  "date": "2027-01-04",
+  "order_no": "PO-4711",
+  "net": "1200.00 EUR",
+  "tax": "228.00 EUR",
+  "gross": "1428.00 EUR",
+  "currency": "EUR",
+  "iban": "DE02 1203 0000 0000 2020 51"
+ }
+}
