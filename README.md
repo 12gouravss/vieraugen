@@ -11,6 +11,8 @@ But after a few hundred approvals people get tired and just click yes. So VierAu
 
 The name comes from the *Vier-Augen-Prinzip*, the German rule that two people check important decisions.
 
+This is my project from the AI internship programme at Pantech Solutions, and I am still adding new ideas to it.
+
 ## Check an e-invoice in one minute
 
 A ZUGFeRD invoice is a PDF with hidden XML data. People look at the PDF, but software books the data. VierAugen compares the two:
