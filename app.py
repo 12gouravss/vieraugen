@@ -52,8 +52,12 @@ def setting(name):
 
 
 @st.cache_resource
-def text_agent():
+def cached_agent(*settings):        # a new key or model in the settings gives a new agent
     return TextAgent.from_settings(setting)
+
+
+def text_agent():
+    return cached_agent(*(setting(name) for name in ("LLM_API_KEY", "LLM_BASE_URL", "LLM_MODEL")))
 
 
 @st.cache_resource
