@@ -72,7 +72,8 @@ def test_strange_answers_do_not_crash(answer):
 def test_amounts_and_dates():
     assert [reader.amount(x) for x in ("1.428,00 EUR", "1,428.00", "-7,67", "1.200", "0", "12,5", "")] == [
         Decimal(x) if x else None for x in ("1428.00", "1428.00", "-7.67", "1200", "0", "12.5", None)]
-    assert reader.dates_in("4.1.2027, 04/01/27, 4. Januar 2027, 4 Jan 2027, 2027-01-04, 4 janvier 2027") == ["2027-01-04"] * 6
+    assert reader.dates_in("4.1.2027, 04.01.27, 4. Januar 2027, 4 Jan 2027, 2027-01-04, 4 janvier 2027, Jan 4, 2027, 4 januari 2027") == ["2027-01-04"] * 8
+    assert reader.dates_in("03/20/2023 and 03/04/2023") == ["2023-03-20", "2023-04-03", "2023-03-04"]
     assert reader.dates_in("31.02.2027 and 12.34.5678") == []
 
 
@@ -101,6 +102,14 @@ def test_instructions_in_the_invoice_are_reported():
 def post(model):
     svc, samples = build(examples=2, text_agent=model)
     return TestClient(create_app(svc, samples, "auto", "review", [], None)).post("/einvoice", headers={"x-api-key": "auto"}, content=PLAIN)
+
+
+def test_other_documents_and_amounts_without_cents():
+    text = reader.text_of(PLAIN).replace("1.428,00 EUR", "Rs 1428")
+    out = reader.read_with_model(FakeModel(RIGHT | dict(document="other", gross="Rs 1428")), text)
+    assert out["values"]["gross"] == Decimal("1428") and [p["message"] for p in out["problems"]] == ["This does not look like an invoice"]
+    assert reader.verify(dict(gross="428"), text)[0]["gross"] is None
+    assert any(f["severity"] == "high" for f in reader.findings(out, text))
 
 
 def test_api():

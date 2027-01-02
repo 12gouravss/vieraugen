@@ -240,7 +240,7 @@ def page_invoice():
         if not read:
             reader_results()
             return
-        found, item, source = reader.findings(*read), reader.to_item(*read), "Read by the language model"
+        found, item, source = reader.findings(*read), reader.to_item(*read), "Read by simple rules" if read[0].get("asked") == 0 else "Read by the language model"
     except einvoice.NotAnInvoice as e:
         st.error(str(e))
         return
@@ -274,10 +274,16 @@ def read_normal_pdf(data):
         st.info(f"This online demo has no language model. You see the saved answer of {answer['model']} for this sample. The checks run now.")
         values, problems = reader.verify(answer["raw"], text)
         return dict(values=values, problems=problems), text
-    st.info("This is a normal PDF without machine data, so a language model has to read it.")
+    st.info("This is a normal PDF without machine data." + (" A language model has to read it." if agent else ""))
     if not agent:
-        st.caption("No language model is set up here. Try the sample PDF, or connect a model on your own computer, see the README.")
-        return None
+        st.caption("No language model is set up here, so simple rules read your PDF. In my test they got about half of the fields right, "
+                   "the language model about nine of ten. To use a model, run the app on your own computer, see the README.")
+        try:
+            text = reader.text_of(data)
+        except einvoice.NotAnInvoice as e:
+            st.error(str(e))
+            return None
+        return reader.read_with_rules(text), text
     st.caption(f"The text of the PDF is sent to the service that runs the model ({agent.model}).")
     if not st.button("Read it with the language model", type="primary"):
         return None
