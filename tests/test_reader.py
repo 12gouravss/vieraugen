@@ -131,3 +131,16 @@ def test_api():
     assert not good["may_execute"] and any("compare them with the PDF" in m for m in good["findings"])
     empty = post(FakeModel("{}", "{}"))
     assert empty.status_code == 202 and empty.json()["risk"] == "high"
+
+
+def test_request_to_a_service():
+    import httpx
+    from vieraugen.text_agent import TextAgent
+    sent = []
+
+    def answer(request):
+        sent.append(json.loads(request.content))
+        return httpx.Response(200, json={"choices": [{"message": {"content": json.dumps(RIGHT)}}]})
+    agent = TextAgent("key", client=httpx.Client(transport=httpx.MockTransport(answer)))
+    assert reader.read_with_model(agent, reader.text_of(PLAIN))["problems"] == []
+    assert sent[0]["reasoning_effort"] == "low" and sent[0]["response_format"]["type"] == "json_schema"

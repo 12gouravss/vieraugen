@@ -295,8 +295,8 @@ def read_normal_pdf(data):
         st.error(str(e))
         return None
     except Unavailable:
-        st.error("The language model cannot be reached right now. Please try again in a few minutes.")
-        return None
+        st.warning("The language model cannot be reached right now, perhaps because its free daily limit is used up. Simple rules read the PDF instead.")
+        return reader.read_with_rules(text), text
     S.pdf_read = key, (out, text)
     return S.pdf_read[1]
 

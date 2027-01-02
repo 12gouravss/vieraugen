@@ -99,6 +99,8 @@ class TextAgent:
         body = {"model": self.model, "messages": messages, "temperature": 0, **self.length}
         if schema:
             body["response_format"] = {"type": "json_schema", "json_schema": {"name": "answer", "strict": True, "schema": schema}}
+            if "gpt-oss" in self.model and "max_completion_tokens" in body:     # copying values needs little thinking, and thinking uses up the answer
+                body["reasoning_effort"] = "low"
         elif plain:
             body["response_format"] = {"type": "json_object"}
         elif last:      # some services ignore a forced tool, so the other tools are taken away as well
