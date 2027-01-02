@@ -27,7 +27,9 @@ Please look at:
 ```
 
 It also checks the sums, the bank account number and hidden instructions to AI tools. Sent to the review desk or `POST /einvoice`, an invoice is also checked for repeated numbers and for a bank account that differs from the last approved invoice of that supplier.
-Everything runs on your computer. Two made-up invoices to try are in `examples/einvoices`.
+Everything runs on your computer. Made-up invoices to try are in `examples/einvoices`.
+
+**A normal PDF** has no machine data. If a language model is set up, it reads the supplier, number, date, amounts and bank account. Written checks then keep only values that really stand in the PDF, test the bank account number and add up the amounts. What is unclear stays empty, and a person always has to compare the result.
 
 ## How it works
 
@@ -112,7 +114,7 @@ The function can be a tool of any AI agent, such as LangChain, CrewAI or your ow
 |---|---|
 | n8n | Import `connect/n8n_workflow.json`, add a *Header Auth* credential (`x-api-key` and your automation key) and set the address in the *Settings* step |
 | Apps that support MCP | Start `mcp_server.py` with `VIERAUGEN_URL` and `VIERAUGEN_KEY` |
-| E-invoices | `POST /einvoice` with the XML or PDF file as the body |
+| Invoices | `POST /einvoice` with the XML or PDF file as the body. A normal PDF needs a language model |
 | Anything else | `POST /actions/{workflow}`, then `GET /actions/{id}?wait=30`. Documentation at `/docs` |
 
 **Language model (optional).** Free on your own computer with [Ollama](https://ollama.com), so no text leaves it:
@@ -141,6 +143,19 @@ Questions or ideas? Please open an issue. Tests: `pip install -r requirements-de
 For the manipulated invoices, one value in the machine data was changed: the invoice number, the amount or the bank account. Only files that passed all checks before were used.
 In the first run, 23 of the files kept aside got a warning. I checked each one: 18 were right, mostly invalid bank account numbers in the samples, and 5 were wrong. After fixing these, 2 files in an old draft format are refused, and 3 short invoices only get a note, because their data contains no bank account to compare.
 Real invoices will be messier than sample files, and many samples are similar to each other. If someone changes the PDF and the data in the same way, comparing them finds nothing. Only the remembered bank account can help then.
+
+**Invoice reader**, 16 public sample invoices that I kept aside while writing the instructions for the model. The machine data inside the files is the answer key, and the reader never sees it.
+
+| | Fields right | Wrong | Left empty |
+|---|---|---|---|
+| Simple rules, no model | 47 of 96 | 16 | 33 |
+| Qwen2.5 3B | 81 of 96 | 11 | 4 |
+| Qwen2.5 7B | 87 of 96 | 8 | 1 |
+
+The 7B model read every field right on 10 of 16 invoices. It needed about 60 seconds per invoice on a GitHub computer without a graphics card, the 3B model 29 seconds.
+Without the written checks the 7B model had 9 wrong values, the 3B model 14. The checks drop a value that is not in the PDF, but they cannot notice every mistake: on 3 invoices the 7B model had a wrong value and no special warning. So every invoice read this way goes to a person with the note to compare it with the PDF.
+I also let the model try again after a failed check. It took longer and changed at most one or two fields, so I left that out.
+These are only 16 invoices, some samples share a supplier with the ones I used for the instructions, and real invoices look different. Scans without text are refused.
 
 **Written checks**, 7,500 made-up actions: every planted mistake that a check covers was found, and 1.3% of correct actions were flagged by mistake.
 The planted mistakes match the checks, so this shows that the checks work, not that every real mistake would be found.
