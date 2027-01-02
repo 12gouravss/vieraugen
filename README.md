@@ -149,12 +149,12 @@ Real invoices will be messier than sample files, and many samples are similar to
 | | Fields right | Wrong | Left empty |
 |---|---|---|---|
 | Simple rules, no model | 47 of 96 | 16 | 33 |
-| Qwen2.5 3B | 81 of 96 | 11 | 4 |
+| Qwen2.5 3B | 80 of 96 | 12 | 4 |
 | Qwen2.5 7B | 87 of 96 | 8 | 1 |
 
-The 7B model read every field right on 10 of 16 invoices. It needed about 60 seconds per invoice on a GitHub computer without a graphics card, the 3B model 29 seconds.
+The 7B model read every field right on 10 of 16 invoices. It needed about 75 seconds per invoice on a GitHub computer without a graphics card, the 3B model 36 seconds.
 Without the written checks the 7B model had 9 wrong values, the 3B model 14. The checks drop a value that is not in the PDF, but they cannot notice every mistake: on 3 invoices the 7B model had a wrong value and no special warning. So every invoice read this way goes to a person with the note to compare it with the PDF.
-I also let the model try again after a failed check. It took longer and changed at most one or two fields, so I left that out.
+I also let the model try again after a failed check. It took longer and changed at most three fields, so I left that out.
 **Other PDFs.** I also tried 13 sample invoices from the open-source project [invoice2data](https://github.com/invoice-x/invoice2data), such as AWS, Coolblue and bol.com, in English, German, French and Dutch. And I made 10 PDFs that are no invoices, for example a payment reminder, an offer, a payslip and a CV.
 
 | | Result |

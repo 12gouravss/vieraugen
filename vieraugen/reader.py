@@ -169,7 +169,7 @@ def _ask(agent, messages):
 def read_with_model(agent, text, second_try=False):
     """Returns the kept values, the open problems and how many times the model was asked.
 
-    With second_try the model gets the list of problems and reads again. In the test this took longer and changed at most two fields, so it is off."""
+    With second_try the model gets the list of problems and reads again. In the test this took longer and changed at most three fields, so it is off."""
     shown = text.replace("<", "\u2039")
     messages = [{"role": "system", "content": SYSTEM}, {"role": "user", "content": f"<invoice>\n{shown}\n</invoice>"}]
     raw, content = _ask(agent, messages)
