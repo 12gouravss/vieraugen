@@ -90,14 +90,16 @@ class TextAgent:
         extra = {k: get(name) for k, name in (("base_url", "LLM_BASE_URL"), ("model", "LLM_MODEL")) if get(name)}
         return cls(key, **extra, **kw)
 
-    def _ask(self, messages, last=False, plain=False):
+    def _ask(self, messages, last=False, plain=False, schema=None):
         today = time.strftime("%Y-%m-%d", time.gmtime())
         if today != self.day:
             self.day, self.calls = today, 0
         if self.calls >= self.daily_limit:
             raise Unavailable("daily limit reached")
         body = {"model": self.model, "messages": messages, "temperature": 0, **self.length}
-        if plain:
+        if schema:
+            body["response_format"] = {"type": "json_schema", "json_schema": {"name": "answer", "strict": True, "schema": schema}}
+        elif plain:
             body["response_format"] = {"type": "json_object"}
         elif last:      # some services ignore a forced tool, so the other tools are taken away as well
             body |= {"tools": TOOLS[-1:], "tool_choice": {"type": "function", "function": {"name": "report"}}}

@@ -15,10 +15,11 @@ from contextlib import asynccontextmanager
 from fastapi import Depends, FastAPI, Header, HTTPException, Query, Request as HttpRequest
 from pydantic import BaseModel, Field
 
-from vieraugen import einvoice
+from vieraugen import einvoice, reader
 from vieraugen.callbacks import Sender, allowed
 from vieraugen.service import DecisionError
 from vieraugen.setup import open_service
+from vieraugen.text_agent import Unavailable
 
 
 class Request(BaseModel):
@@ -106,7 +107,8 @@ def create_app(service=None, samples=None, key=None, review_key=None, origins=No
 
     @app.post("/einvoice", status_code=202, dependencies=automation)
     async def e_invoice(request: HttpRequest, idempotency_key: str | None = Header(None, max_length=200)):
-        """Send an XRechnung or ZUGFeRD file as the raw request body. It is checked and put on the review desk."""
+        """Send an XRechnung, ZUGFeRD or normal PDF file as the raw request body. It is checked and put on the review desk.
+        A normal PDF needs a language model (LLM settings)."""
         data = bytearray()
         async for part in request.stream():
             data += part
@@ -114,8 +116,16 @@ def create_app(service=None, samples=None, key=None, review_key=None, origins=No
                 raise HTTPException(413, "The file is larger than 15 MB.")
 
         def work():
-            inv = einvoice.read(bytes(data))
-            item_id = service.submit("e_invoice", einvoice.to_item(inv), request_key=idempotency_key, findings=einvoice.check(inv))
+            try:
+                inv = einvoice.read(bytes(data))
+                item, found = einvoice.to_item(inv), einvoice.check(inv)
+            except einvoice.NoMachineData:
+                if not service.text_agent:
+                    raise
+                text = reader.text_of(bytes(data))
+                out = reader.read_with_model(service.text_agent, text)
+                item, found = reader.to_item(out, text), reader.findings(out, text)
+            item_id = service.submit("e_invoice", item, request_key=idempotency_key, findings=found)
             service.read_text(item_id)
             return view(service.store.get(item_id))
         if "e_invoice" not in service.verifiers:
@@ -124,6 +134,8 @@ def create_app(service=None, samples=None, key=None, review_key=None, origins=No
             return await asyncio.to_thread(work)
         except einvoice.NotAnInvoice as e:
             raise HTTPException(422, str(e)) from e
+        except Unavailable as e:
+            raise HTTPException(503, "The language model cannot be reached. Please try again later.") from e
         except DecisionError as e:
             raise HTTPException(409, str(e)) from e
 

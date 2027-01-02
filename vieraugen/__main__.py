@@ -3,14 +3,16 @@
 python -m vieraugen new my_company      copies the starter folder
 python -m vieraugen check my_company    reads everything and reports mistakes
 python -m vieraugen invoice FILE        checks one e-invoice (XRechnung or ZUGFeRD) on your computer
+                                        a normal PDF is read by a language model, if LLM_BASE_URL or LLM_API_KEY is set
 """
 import shutil
 import sys
 from pathlib import Path
 
-from . import einvoice
+from . import einvoice, reader
 from .policies import read
 from .setup import from_folder
+from .text_agent import TextAgent, Unavailable
 from .workflows import ROOT, WorkflowError
 
 
@@ -19,12 +21,21 @@ def main(args):
         sys.exit(__doc__)
     if args[0] == "invoice":
         try:
-            inv = einvoice.read(Path(args[1]).read_bytes())
-        except (einvoice.NotAnInvoice, OSError) as e:
+            data = Path(args[1]).read_bytes()
+            try:
+                inv = einvoice.read(data)
+                item, found = einvoice.to_item(inv), einvoice.check(inv)
+            except einvoice.NoMachineData:
+                agent = TextAgent.from_settings()
+                if not agent:
+                    raise
+                text = reader.text_of(data)
+                out = reader.read_with_model(agent, text)
+                item, found = reader.to_item(out, text), reader.findings(out, text)
+        except (einvoice.NotAnInvoice, Unavailable, OSError) as e:
             sys.exit(f"Problem: {e}")
-        for name, value in einvoice.to_item(inv).items():
+        for name, value in item.items():
             print(f"{name:12} {value}")
-        found = einvoice.check(inv)
         print("\nNo problem found. This does not replace checking the content." if not found else "\nPlease look at:")
         for f in found:
             print(f"- {f['message']}")

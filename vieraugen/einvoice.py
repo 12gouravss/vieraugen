@@ -23,6 +23,10 @@ class NotAnInvoice(ValueError):
     pass
 
 
+class NoMachineData(NotAnInvoice):
+    """A normal PDF. reader.py can read it with a language model."""
+
+
 def money(text):
     try:
         out = Decimal(str(text).strip())
@@ -169,7 +173,7 @@ def read(data):
         raise NotAnInvoice("The PDF cannot be read.") from e
     inside = next((files[n] for n in XML_NAMES if n in files), None) or next((v for k, v in files.items() if k.endswith(".xml")), None)
     if not inside:
-        raise NotAnInvoice("This is a normal PDF without machine-readable data, so it is not an e-invoice.")
+        raise NoMachineData("This is a normal PDF without machine-readable data, so it is not an e-invoice.")
     return {**read_xml(inside[0]), "format": "PDF with XML", "visible": visible}
 
 

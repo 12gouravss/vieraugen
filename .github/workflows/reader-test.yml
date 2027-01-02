@@ -1,0 +1,64 @@
+name: Test the invoice reader
+
+# Started by hand. Small models, because these computers have no graphics card.
+on:
+  workflow_dispatch:
+    inputs:
+      half: {description: "first, second or both", default: both}
+
+jobs:
+  run:
+    strategy:
+      fail-fast: false
+      matrix:
+        model: ["qwen2.5:3b", "qwen2.5:7b"]
+        part: [0, 1, 2, 3]
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env:
+      LLM_BASE_URL: http://localhost:11434/v1
+      LLM_MODEL: ${{ matrix.model }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12", cache: pip, cache-dependency-path: "requirements*.txt"}
+      - run: pip install -r requirements.txt
+      - run: git clone --depth 1 https://github.com/ZUGFeRD/corpus /tmp/corpus
+      - name: Start the model
+        env:
+          OLLAMA_CONTEXT_LENGTH: "8192"
+          OLLAMA_NUM_PARALLEL: "1"
+        run: |
+          curl -fsSL https://ollama.com/install.sh | sh
+          sudo systemctl stop ollama || true
+          nohup ollama serve > /tmp/ollama.log 2>&1 &
+          sleep 5; ollama pull $LLM_MODEL
+      - run: python experiments/reader_test.py /tmp/corpus --half ${{ inputs.half }} --part ${{ matrix.part }} --parts 4 --model $LLM_MODEL --out part/${{ strategy.job-index }}.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: part-${{ strategy.job-index }}
+          path: part/
+
+  join:
+    needs: run
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12", cache: pip, cache-dependency-path: "requirements*.txt"}
+      - run: pip install -r requirements.txt
+      - uses: actions/download-artifact@v4
+        with: {path: parts, merge-multiple: true}
+      - run: python experiments/reader_test.py --join parts/*.json
+      - uses: actions/upload-artifact@v4
+        with: {name: joined, path: experiments/reader_results.json}
+      - name: Save the result
+        if: inputs.half == 'both'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add experiments/reader_results.json
+          git diff --cached --quiet || git commit -m "Save the result of the invoice reader test"
+          git pull --rebase origin main && git push

@@ -1,3 +1,4 @@
+import hashlib
 import json
 import os
 import time
@@ -8,12 +9,12 @@ import pandas as pd
 import streamlit as st
 
 import look
-from vieraugen import einvoice
+from vieraugen import einvoice, reader
 from vieraugen.demo_data import Demo
 from vieraugen.policy import TEXT
 from vieraugen.service import DecisionError, Service
 from vieraugen.setup import open_service
-from vieraugen.text_agent import TextAgent
+from vieraugen.text_agent import TextAgent, Unavailable
 from vieraugen.workflows import WorkflowError, load_all, parse
 
 ROOT = Path(__file__).parent
@@ -218,10 +219,10 @@ def page_review():
 def page_invoice():
     st.title("Can you trust this e-invoice?")
     st.markdown("A ZUGFeRD invoice has two parts: a PDF that you see, and hidden data that your software books. "
-                "If the two do not match, that is easy to miss. This page compares both, checks the sums and the bank account.")
-    up = st.file_uploader("XRechnung (XML) or ZUGFeRD (PDF)", ["pdf", "xml"], max_upload_size=15)
-    a, b, _ = st.columns([1, 1, 1])
-    for col, name, label in ((a, "correct", "Try a correct invoice"), (b, "manipulated", "Try a manipulated invoice")):
+                "If the two do not match, that is easy to miss. This page compares both, checks the sums and the bank account.\n\n"
+                "A normal PDF has no hidden data. A language model can read it, and every value is then checked against the PDF.")
+    up = st.file_uploader("XRechnung (XML), ZUGFeRD or normal PDF", ["pdf", "xml"], max_upload_size=15)
+    for col, name, label in zip(st.columns(3), ("correct", "manipulated", "plain"), ("Try a correct invoice", "Try a manipulated invoice", "Try a normal PDF")):
         if col.button(label, width="stretch"):
             S.invoice = (ROOT / "examples" / "einvoices" / f"{name}.pdf").read_bytes()
     st.caption("The file is only read in this session and not saved. This is a public demo, so please do not upload confidential invoices. "
@@ -230,25 +231,76 @@ def page_invoice():
         S.uploaded, S.invoice = up.file_id, up.getvalue()
     if not S.get("invoice"):
         return
+    source, read = "Machine data, which your software books", None
     try:
         inv = einvoice.read(S.invoice)
+        found, item = einvoice.check(inv), einvoice.to_item(inv)
+    except einvoice.NoMachineData:
+        read = read_normal_pdf(S.invoice)
+        if not read:
+            reader_results()
+            return
+        found, item, source = reader.findings(*read), reader.to_item(*read), "Read by the language model"
     except einvoice.NotAnInvoice as e:
         st.error(str(e))
         return
-    found, item = einvoice.check(inv), einvoice.to_item(inv)
     bad = any(f["severity"] == "high" for f in found)
     kind, word = ("no", "Do not pay") if bad else ("more", "Please look") if found else ("ok", "No problem")
-    st.html(look.verdict(kind, word, f"{len(found)} finding(s)", "Amount to pay", f"{show(item['amount'])} {item['currency']}", str(item["supplier"])))
+    st.html(look.verdict(kind, word, f"{len(found)} finding(s)", "Amount to pay", f"{show(item['amount'])} {item['currency']}" if item["amount"] is not None else "not found", str(item["supplier"])))
     st.html("".join(look.note(f["severity"], f["message"]) for f in found) or "<span></span>")
     marked = {f["field"] for f in found}
     wf = svc.verifiers.get("e_invoice")
     names = wf.wf["fields"] if wf else {k: k for k in item}
-    st.html(look.table(["Detail", "Machine data, which your software books"], [(k in marked, names.get(k, k), show(v)) for k, v in item.items()]))
+    st.html(look.table(["Detail", source], [(k in marked, names.get(k, k), show(v)) for k, v in item.items()]))
     if wf and st.button("Send to the review desk", type="primary"):
         svc.submit("e_invoice", item, findings=found)
         st.success("Sent. A person has to approve it before it can be paid.")
+    if read:
+        reader_results()
+        return
     st.caption("This is no full validation against the norm EN 16931 and no tax advice. The official KoSIT validator does the formal check.")
     invoice_results()
+
+
+def read_normal_pdf(data):
+    """Asks before the text leaves the app. Returns what the model read and the text, or None."""
+    agent, key = text_agent(), hashlib.sha256(data).hexdigest()
+    if S.get("pdf_read", (None,))[0] == key:
+        return S.pdf_read[1]
+    st.info("This is a normal PDF without machine data, so a language model has to read it.")
+    if not agent:
+        st.caption("No language model is set up here. You can connect one on your own computer, see the README.")
+        return None
+    st.caption(f"The text of the PDF is sent to the service that runs the model ({agent.model}).")
+    if not st.button("Read it with the language model", type="primary"):
+        return None
+    try:
+        text = reader.text_of(data)
+        with st.spinner("The model is reading, then every value is checked"):
+            out = reader.read_with_model(agent, text)
+    except einvoice.NotAnInvoice as e:
+        st.error(str(e))
+        return None
+    except Unavailable:
+        st.error("The language model cannot be reached right now. Please try again in a few minutes.")
+        return None
+    S.pdf_read = key, (out, text)
+    return S.pdf_read[1]
+
+
+def reader_results():
+    path = ROOT / "experiments" / "reader_results.json"
+    if not path.exists():
+        return
+    st.subheader("How well the reader works")
+    for model, res in json.loads(path.read_text()).items():
+        r = res["second"]["second_try"]
+        a, b, c = st.columns(3)
+        a.metric(f"Fields right, {model}", f"{r['right']} of {r['fields']}")
+        b.metric("Left empty for a person", r["open"])
+        c.metric("Wrong", r["wrong"])
+    st.markdown("These are public sample invoices that were kept aside while the instructions for the model were written. "
+                "The test used small models on a normal processor, so another model can be better or worse.")
 
 
 def invoice_results():
