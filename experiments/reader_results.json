@@ -2,9 +2,9 @@
  "qwen2.5:3b": {
   "first": {
    "rules": {
-    "fields": 110,
+    "fields": 111,
     "right": 63,
-    "wrong": 26,
+    "wrong": 27,
     "open": 21,
     "by_field": {
      "supplier": [
@@ -17,7 +17,7 @@
      ],
      "date": [
       10,
-      17
+      18
      ],
      "net": [
       8,
@@ -38,13 +38,13 @@
     }
    },
    "model_alone": {
-    "fields": 110,
-    "right": 99,
-    "wrong": 10,
-    "open": 1,
+    "fields": 111,
+    "right": 100,
+    "wrong": 11,
+    "open": 0,
     "by_field": {
      "supplier": [
-      18,
+      17,
       18
      ],
      "invoice_no": [
@@ -53,10 +53,10 @@
      ],
      "date": [
       16,
-      17
+      18
      ],
      "net": [
-      14,
+      15,
       18
      ],
      "tax": [
@@ -68,19 +68,19 @@
       18
      ],
      "iban": [
-      5,
+      6,
       8
      ]
     }
    },
    "checked": {
-    "fields": 110,
-    "right": 99,
-    "wrong": 6,
-    "open": 5,
+    "fields": 111,
+    "right": 100,
+    "wrong": 8,
+    "open": 3,
     "by_field": {
      "supplier": [
-      18,
+      17,
       18
      ],
      "invoice_no": [
@@ -89,10 +89,10 @@
      ],
      "date": [
       16,
-      17
+      18
      ],
      "net": [
-      14,
+      15,
       18
      ],
      "tax": [
@@ -104,19 +104,19 @@
       18
      ],
      "iban": [
-      5,
+      6,
       8
      ]
     }
    },
    "second_try": {
-    "fields": 110,
-    "right": 101,
-    "wrong": 5,
-    "open": 4,
+    "fields": 111,
+    "right": 100,
+    "wrong": 8,
+    "open": 3,
     "by_field": {
      "supplier": [
-      18,
+      17,
       18
      ],
      "invoice_no": [
@@ -125,7 +125,7 @@
      ],
      "date": [
       16,
-      17
+      18
      ],
      "net": [
       15,
@@ -147,16 +147,16 @@
    },
    "invoices": 18,
    "errors": 0,
-   "median_seconds": 29.7,
+   "median_seconds": 35.6,
    "wrong_without_warning": 0,
-   "invoices_all_right": 10
+   "invoices_all_right": 12
   },
   "second": {
    "rules": {
     "fields": 96,
     "right": 47,
-    "wrong": 16,
-    "open": 33,
+    "wrong": 17,
+    "open": 32,
     "by_field": {
      "supplier": [
       9,
@@ -190,9 +190,9 @@
    },
    "model_alone": {
     "fields": 96,
-    "right": 81,
+    "right": 80,
     "wrong": 14,
-    "open": 1,
+    "open": 2,
     "by_field": {
      "supplier": [
       16,
@@ -207,7 +207,7 @@
       15
      ],
      "net": [
-      11,
+      10,
       16
      ],
      "tax": [
@@ -215,19 +215,19 @@
       13
      ],
      "gross": [
-      15,
+      14,
       16
      ],
      "iban": [
-      3,
+      4,
       4
      ]
     }
    },
    "checked": {
     "fields": 96,
-    "right": 81,
-    "wrong": 11,
+    "right": 80,
+    "wrong": 12,
     "open": 4,
     "by_field": {
      "supplier": [
@@ -243,7 +243,7 @@
       15
      ],
      "net": [
-      11,
+      10,
       16
      ],
      "tax": [
@@ -251,20 +251,20 @@
       13
      ],
      "gross": [
-      15,
+      14,
       16
      ],
      "iban": [
-      3,
+      4,
       4
      ]
     }
    },
    "second_try": {
     "fields": 96,
-    "right": 82,
-    "wrong": 12,
-    "open": 2,
+    "right": 83,
+    "wrong": 9,
+    "open": 4,
     "by_field": {
      "supplier": [
       16,
@@ -275,7 +275,7 @@
       16
      ],
      "date": [
-      11,
+      12,
       15
      ],
      "net": [
@@ -298,9 +298,9 @@
    },
    "invoices": 16,
    "errors": 0,
-   "median_seconds": 29.2,
-   "wrong_without_warning": 2,
-   "invoices_all_right": 9
+   "median_seconds": 36.3,
+   "wrong_without_warning": 3,
+   "invoices_all_right": 8
   },
   "rows": [
    {
@@ -314,7 +314,7 @@
      "gross": "wrong",
      "supplier": "right"
     },
-    "seconds": 29.5,
+    "seconds": 29.1,
     "model_alone": {
      "invoice_no": "right",
      "date": "right",
@@ -368,33 +368,52 @@
      "gross": "wrong",
      "supplier": "right"
     },
-    "seconds": 66.3,
+    "seconds": 27.8,
     "model_alone": {
-     "invoice_no": "right",
-     "date": "right",
-     "net": "right",
+     "invoice_no": "wrong",
+     "date": "wrong",
+     "net": "wrong",
      "tax": "right",
-     "gross": "right",
+     "gross": "wrong",
      "supplier": "right"
     },
     "checked": {
-     "invoice_no": "right",
-     "date": "right",
-     "net": "right",
+     "invoice_no": "wrong",
+     "date": "wrong",
+     "net": "wrong",
      "tax": "right",
-     "gross": "right",
+     "gross": "open",
      "supplier": "right"
     },
     "second_try": {
-     "invoice_no": "right",
+     "invoice_no": "open",
      "date": "right",
      "net": "right",
      "tax": "right",
      "gross": "right",
      "supplier": "right"
     },
-    "open_problems": [],
-    "mistakes": {}
+    "open_problems": [
+     "total amount: 200.92 does not stand in the PDF"
+    ],
+    "mistakes": {
+     "invoice_no": [
+      "2018-51112",
+      "471102"
+     ],
+     "date": [
+      "2018-06-03",
+      "2018-06-05"
+     ],
+     "net": [
+      "180.76",
+      "177.49"
+     ],
+     "gross": [
+      "None",
+      "197.65"
+     ]
+    }
    },
    {
     "file": "EN16931_2_Teilrechnung.pdf",
@@ -407,7 +426,7 @@
      "gross": "right",
      "supplier": "right"
     },
-    "seconds": 25.6,
+    "seconds": 47.8,
     "model_alone": {
      "invoice_no": "right",
      "date": "right",
@@ -446,7 +465,7 @@
      "gross": "right",
      "supplier": "right"
     },
-    "seconds": 30.3,
+    "seconds": 44.9,
     "model_alone": {
      "invoice_no": "right",
      "date": "right",
@@ -487,7 +506,7 @@
      "gross": "wrong",
      "supplier": "right"
     },
-    "seconds": 45.6,
+    "seconds": 48.1,
     "model_alone": {
      "invoice_no": "right",
      "date": "right",
@@ -530,7 +549,7 @@
      "iban": "right",
      "supplier": "right"
     },
-    "seconds": 47.5,
+    "seconds": 19.3,
     "model_alone": {
      "invoice_no": "right",
      "date": "wrong",
@@ -579,7 +598,7 @@
      "gross": "right",
      "supplier": "open"
     },
-    "seconds": 28.8,
+    "seconds": 57.1,
     "model_alone": {
      "invoice_no": "right",
      "date": "wrong",
@@ -622,7 +641,7 @@
      "gross": "right",
      "supplier": "open"
     },
-    "seconds": 29.2,
+    "seconds": 38.4,
     "model_alone": {
      "invoice_no": "right",
      "date": "right",
@@ -645,6 +664,7 @@
      "supplier": "right"
     },
     "open_problems": [
+     "order number: - does not stand in the PDF",
      "bank account: DE75123456780000001234 is not valid or does not stand in the PDF"
     ],
     "mistakes": {}
@@ -659,7 +679,7 @@
      "gross": "right",
      "supplier": "right"
     },
-    "seconds": 47.4,
+    "seconds": 47.3,
     "model_alone": {
      "invoice_no": "right",
      "date": "right",
@@ -682,6 +702,7 @@
      "supplier": "right"
     },
     "open_problems": [
+     "order number: - does not stand in the PDF",
      "bank account: DE12 1234 4321 9876 00 is not valid or does not stand in the PDF"
     ],
     "mistakes": {}
@@ -696,7 +717,7 @@
      "gross": "wrong",
      "supplier": "open"
     },
-    "seconds": 55.7,
+    "seconds": 20.9,
     "model_alone": {
      "invoice_no": "right",
      "date": "right",
@@ -719,7 +740,7 @@
      "supplier": "right"
     },
     "open_problems": [
-     "bank account: DE75123456780000001234 is not valid or does not stand in the PDF"
+     "order number: - does not stand in the PDF"
     ],
     "mistakes": {}
    },
@@ -734,7 +755,7 @@
      "gross": "right",
      "supplier": "right"
     },
-    "seconds": 25.7,
+    "seconds": 39.5,
     "model_alone": {
      "invoice_no": "right",
      "date": "right",
@@ -775,7 +796,7 @@
      "iban": "right",
      "supplier": "open"
     },
-    "seconds": 22.3,
+    "seconds": 34.5,
     "model_alone": {
      "invoice_no": "right",
      "date": "right",
@@ -816,7 +837,7 @@
      "gross": "wrong",
      "supplier": "right"
     },
-    "seconds": 53.6,
+    "seconds": 54.9,
     "model_alone": {
      "invoice_no": "right",
      "date": "right",
@@ -855,10 +876,10 @@
      "gross": "right",
      "supplier": "open"
     },
-    "seconds": 59.7,
+    "seconds": 24.0,
     "model_alone": {
      "invoice_no": "right",
-     "date": "wrong",
+     "date": "right",
      "net": "wrong",
      "tax": "right",
      "gross": "right",
@@ -866,7 +887,7 @@
     },
     "checked": {
      "invoice_no": "right",
-     "date": "open",
+     "date": "right",
      "net": "wrong",
      "tax": "right",
      "gross": "right",
@@ -874,21 +895,17 @@
     },
     "second_try": {
      "invoice_no": "right",
-     "date": "open",
+     "date": "right",
      "net": "wrong",
      "tax": "right",
      "gross": "right",
      "supplier": "right"
     },
     "open_problems": [
-     "date: 2018-08-16 does not stand in the PDF",
+     "This does not look like an invoice",
      "Net -7.90 plus tax -1.12 is not the total -8.79"
     ],
     "mistakes": {
-     "date": [
-      "None",
-      "2018-09-16"
-     ],
      "net": [
       "-7.90",
       "-7.67"
@@ -906,7 +923,7 @@
      "gross": "right",
      "supplier": "right"
     },
-    "seconds": 25.4,
+    "seconds": 47.1,
     "model_alone": {
      "invoice_no": "right",
      "date": "right",
@@ -944,24 +961,24 @@
      "gross": "right",
      "supplier": "open"
     },
-    "seconds": 28.0,
+    "seconds": 43.1,
     "model_alone": {
      "invoice_no": "right",
-     "date": "right",
+     "date": "wrong",
      "net": "right",
      "gross": "right",
      "supplier": "right"
     },
     "checked": {
      "invoice_no": "right",
-     "date": "right",
+     "date": "wrong",
      "net": "right",
      "gross": "right",
      "supplier": "right"
     },
     "second_try": {
      "invoice_no": "right",
-     "date": "right",
+     "date": "wrong",
      "net": "right",
      "gross": "right",
      "supplier": "right"
@@ -970,7 +987,12 @@
      "order number: - does not stand in the PDF",
      "bank account: DE75123456780000001234 is not valid or does not stand in the PDF"
     ],
-    "mistakes": {}
+    "mistakes": {
+     "date": [
+      "2018-05-21",
+      "2018-04-18"
+     ]
+    }
    },
    {
     "file": "Facture_DOM_BASICWL.pdf",
@@ -983,7 +1005,7 @@
      "iban": "right",
      "supplier": "right"
     },
-    "seconds": 35.9,
+    "seconds": 15.9,
     "model_alone": {
      "invoice_no": "right",
      "date": "right",
@@ -1009,7 +1031,7 @@
      "supplier": "right"
     },
     "open_problems": [
-     "bank account: FR2012421242124212421242124124 is not valid or does not stand in the PDF"
+     "bank account: FR20124212421242124212421242124 is not valid or does not stand in the PDF"
     ],
     "mistakes": {
      "iban": [
@@ -1030,23 +1052,23 @@
      "iban": "right",
      "supplier": "right"
     },
-    "seconds": 24.7,
+    "seconds": 36.3,
     "model_alone": {
      "invoice_no": "right",
      "date": "right",
      "net": "wrong",
      "tax": "right",
      "gross": "right",
-     "iban": "wrong",
+     "iban": "right",
      "supplier": "right"
     },
     "checked": {
      "invoice_no": "right",
      "date": "right",
-     "net": "open",
+     "net": "wrong",
      "tax": "right",
      "gross": "right",
-     "iban": "open",
+     "iban": "right",
      "supplier": "right"
     },
     "second_try": {
@@ -1059,17 +1081,12 @@
      "supplier": "right"
     },
     "open_problems": [
-     "net amount: 819.0 does not stand in the PDF",
-     "bank account: FR2012421242124212421242124-124FIDCFR21X is not valid or does not stand in the PDF"
+     "Net 671.15 plus tax 46.25 is not the total 671.15"
     ],
     "mistakes": {
      "net": [
-      "None",
+      "671.15",
       "624.90"
-     ],
-     "iban": [
-      "None",
-      "FR2012421242124212421242124"
      ]
     }
    },
@@ -1078,14 +1095,16 @@
     "half": "first",
     "rules": {
      "invoice_no": "right",
+     "date": "wrong",
      "net": "right",
      "gross": "wrong",
      "iban": "right",
      "supplier": "right"
     },
-    "seconds": 21.8,
+    "seconds": 32.6,
     "model_alone": {
      "invoice_no": "right",
+     "date": "wrong",
      "net": "right",
      "gross": "right",
      "iban": "wrong",
@@ -1093,6 +1112,7 @@
     },
     "checked": {
      "invoice_no": "right",
+     "date": "wrong",
      "net": "right",
      "gross": "right",
      "iban": "open",
@@ -1100,15 +1120,20 @@
     },
     "second_try": {
      "invoice_no": "right",
+     "date": "wrong",
      "net": "right",
      "gross": "right",
      "iban": "open",
      "supplier": "right"
     },
     "open_problems": [
-     "bank account: FR2012421242124212421242124124 is not valid or does not stand in the PDF"
+     "bank account: FR20124212421242124212421242124 is not valid or does not stand in the PDF"
     ],
     "mistakes": {
+     "date": [
+      "2017-03-11",
+      "2017-11-03"
+     ],
      "iban": [
       "None",
       "FR2012421242124212421242124"
@@ -1127,7 +1152,7 @@
      "iban": "right",
      "supplier": "right"
     },
-    "seconds": 25.3,
+    "seconds": 12.0,
     "model_alone": {
      "invoice_no": "right",
      "date": "right",
@@ -1169,7 +1194,7 @@
      "iban": "right",
      "supplier": "right"
     },
-    "seconds": 19.9,
+    "seconds": 27.1,
     "model_alone": {
      "invoice_no": "right",
      "net": "right",
@@ -1209,7 +1234,7 @@
      "iban": "right",
      "supplier": "right"
     },
-    "seconds": 19.3,
+    "seconds": 25.4,
     "model_alone": {
      "invoice_no": "right",
      "date": "right",
@@ -1252,7 +1277,7 @@
      "iban": "right",
      "supplier": "right"
     },
-    "seconds": 27.5,
+    "seconds": 27.2,
     "model_alone": {
      "invoice_no": "right",
      "date": "right",
@@ -1295,14 +1320,14 @@
      "iban": "right",
      "supplier": "right"
     },
-    "seconds": 27.6,
+    "seconds": 12.3,
     "model_alone": {
      "invoice_no": "right",
      "date": "right",
      "net": "right",
      "tax": "right",
      "gross": "right",
-     "iban": "wrong",
+     "iban": "right",
      "supplier": "right"
     },
     "checked": {
@@ -1311,7 +1336,7 @@
      "net": "right",
      "tax": "right",
      "gross": "right",
-     "iban": "open",
+     "iban": "right",
      "supplier": "right"
     },
     "second_try": {
@@ -1323,15 +1348,8 @@
      "iban": "right",
      "supplier": "right"
     },
-    "open_problems": [
-     "bank account: DEBANDE136695976 is not valid or does not stand in the PDF"
-    ],
-    "mistakes": {
-     "iban": [
-      "None",
-      "DE88200800000970375700"
-     ]
-    }
+    "open_problems": [],
+    "mistakes": {}
    },
    {
     "file": "ZUGFeRD_1p0_BASIC_Einfach.pdf",
@@ -1345,9 +1363,9 @@
      "iban": "right",
      "supplier": "right"
     },
-    "seconds": 30.9,
+    "seconds": 12.9,
     "model_alone": {
-     "invoice_no": "open",
+     "invoice_no": "right",
      "date": "right",
      "net": "right",
      "tax": "right",
@@ -1356,7 +1374,7 @@
      "supplier": "right"
     },
     "checked": {
-     "invoice_no": "open",
+     "invoice_no": "right",
      "date": "right",
      "net": "right",
      "tax": "right",
@@ -1365,7 +1383,7 @@
      "supplier": "right"
     },
     "second_try": {
-     "invoice_no": "open",
+     "invoice_no": "right",
      "date": "right",
      "net": "right",
      "tax": "right",
@@ -1373,15 +1391,8 @@
      "iban": "right",
      "supplier": "right"
     },
-    "open_problems": [
-     "invoice number: not found"
-    ],
-    "mistakes": {
-     "invoice_no": [
-      "None",
-      "471102"
-     ]
-    }
+    "open_problems": [],
+    "mistakes": {}
    },
    {
     "file": "ZUGFeRD_1p0_BASIC_Rechnungskorrektur.pdf",
@@ -1394,12 +1405,12 @@
      "gross": "wrong",
      "supplier": "open"
     },
-    "seconds": 26.6,
+    "seconds": 53.1,
     "model_alone": {
      "invoice_no": "right",
      "date": "right",
      "net": "wrong",
-     "tax": "wrong",
+     "tax": "open",
      "gross": "right",
      "supplier": "right"
     },
@@ -1407,7 +1418,7 @@
      "invoice_no": "right",
      "date": "right",
      "net": "wrong",
-     "tax": "wrong",
+     "tax": "open",
      "gross": "right",
      "supplier": "right"
     },
@@ -1415,20 +1426,18 @@
      "invoice_no": "right",
      "date": "right",
      "net": "wrong",
-     "tax": "wrong",
+     "tax": "open",
      "gross": "right",
      "supplier": "right"
     },
-    "open_problems": [
-     "Net -7.90 plus tax -2.90 is not the total -8.79"
-    ],
+    "open_problems": [],
     "mistakes": {
      "net": [
-      "-7.90",
+      "-8.79",
       "-7.67"
      ],
      "tax": [
-      "-2.90",
+      "None",
       "-1.12"
      ]
     }
@@ -1445,11 +1454,11 @@
      "iban": "right",
      "supplier": "right"
     },
-    "seconds": 29.7,
+    "seconds": 38.7,
     "model_alone": {
      "invoice_no": "right",
      "date": "right",
-     "net": "wrong",
+     "net": "right",
      "tax": "right",
      "gross": "right",
      "iban": "right",
@@ -1458,7 +1467,7 @@
     "checked": {
      "invoice_no": "right",
      "date": "right",
-     "net": "wrong",
+     "net": "right",
      "tax": "right",
      "gross": "right",
      "iban": "right",
@@ -1473,15 +1482,8 @@
      "iban": "right",
      "supplier": "right"
     },
-    "open_problems": [
-     "Net -193.83 plus tax 21.31 is not the total 215.14"
-    ],
-    "mistakes": {
-     "net": [
-      "-193.83",
-      "193.83"
-     ]
-    }
+    "open_problems": [],
+    "mistakes": {}
    },
    {
     "file": "ZUGFeRD_1p0_EXTENDED_Kostenrechnung.pdf",
@@ -1490,30 +1492,30 @@
      "invoice_no": "open",
      "date": "right",
      "net": "open",
-     "tax": "open",
+     "tax": "wrong",
      "gross": "wrong",
      "supplier": "open"
     },
-    "seconds": 70.7,
+    "seconds": 72.1,
     "model_alone": {
-     "invoice_no": "wrong",
-     "date": "wrong",
+     "invoice_no": "right",
+     "date": "right",
      "net": "wrong",
      "tax": "open",
      "gross": "right",
      "supplier": "right"
     },
     "checked": {
-     "invoice_no": "wrong",
-     "date": "wrong",
+     "invoice_no": "right",
+     "date": "right",
      "net": "wrong",
      "tax": "open",
      "gross": "right",
      "supplier": "right"
     },
     "second_try": {
-     "invoice_no": "wrong",
-     "date": "wrong",
+     "invoice_no": "right",
+     "date": "right",
      "net": "wrong",
      "tax": "open",
      "gross": "right",
@@ -1521,14 +1523,6 @@
     },
     "open_problems": [],
     "mistakes": {
-     "invoice_no": [
-      "A777123",
-      "KR87654321012"
-     ],
-     "date": [
-      "2013-04-02",
-      "2013-10-06"
-     ],
      "net": [
       "1256.70",
       "1056.05"
@@ -1550,7 +1544,7 @@
      "gross": "wrong",
      "supplier": "open"
     },
-    "seconds": 82.2,
+    "seconds": 83.8,
     "model_alone": {
      "invoice_no": "right",
      "date": "right",
@@ -1564,19 +1558,19 @@
      "date": "right",
      "net": "wrong",
      "tax": "wrong",
-     "gross": "wrong",
+     "gross": "open",
      "supplier": "right"
     },
     "second_try": {
      "invoice_no": "right",
      "date": "right",
      "net": "wrong",
-     "tax": "wrong",
+     "tax": "open",
      "gross": "wrong",
      "supplier": "right"
     },
     "open_problems": [
-     "Net 457.20 plus tax 11.21 is not the total 448.99"
+     "total amount: 587.90 does not stand in the PDF"
     ],
     "mistakes": {
      "net": [
@@ -1584,11 +1578,11 @@
       "448.99"
      ],
      "tax": [
-      "11.21",
+      "130.70",
       "70.00"
      ],
      "gross": [
-      "448.99",
+      "None",
       "518.99"
      ]
     }
@@ -1604,7 +1598,7 @@
      "gross": "right",
      "supplier": "right"
     },
-    "seconds": 17.4,
+    "seconds": 31.3,
     "model_alone": {
      "invoice_no": "right",
      "date": "right",
@@ -1629,7 +1623,11 @@
      "gross": "right",
      "supplier": "right"
     },
-    "open_problems": [],
+    "open_problems": [
+     "This does not look like an invoice",
+     "order number: - does not stand in the PDF",
+     "bank account: - is not valid or does not stand in the PDF"
+    ],
     "mistakes": {}
    },
    {
@@ -1642,7 +1640,7 @@
      "gross": "right",
      "supplier": "open"
     },
-    "seconds": 27.6,
+    "seconds": 35.5,
     "model_alone": {
      "invoice_no": "right",
      "date": "right",
@@ -1664,9 +1662,7 @@
      "gross": "right",
      "supplier": "right"
     },
-    "open_problems": [
-     "bank account: DE75123456780000001234 is not valid or does not stand in the PDF"
-    ],
+    "open_problems": [],
     "mistakes": {}
    },
    {
@@ -1680,39 +1676,48 @@
      "gross": "wrong",
      "supplier": "right"
     },
-    "seconds": 60.6,
+    "seconds": 61.1,
     "model_alone": {
-     "invoice_no": "right",
+     "invoice_no": "wrong",
      "date": "right",
      "net": "wrong",
      "tax": "right",
      "gross": "right",
-     "supplier": "right"
+     "supplier": "wrong"
     },
     "checked": {
-     "invoice_no": "right",
+     "invoice_no": "wrong",
      "date": "right",
      "net": "wrong",
      "tax": "right",
      "gross": "right",
-     "supplier": "right"
+     "supplier": "wrong"
     },
     "second_try": {
-     "invoice_no": "right",
+     "invoice_no": "wrong",
      "date": "right",
      "net": "wrong",
      "tax": "right",
      "gross": "right",
-     "supplier": "right"
+     "supplier": "wrong"
     },
     "open_problems": [
+     "This does not look like an invoice",
      "bank account: DE12 1234 4321 9876 00 is not valid or does not stand in the PDF",
      "Net 850.00 plus tax 163.16 is not the total 1021.91"
     ],
     "mistakes": {
+     "invoice_no": [
+      "CO-123/V2A",
+      "47110815"
+     ],
      "net": [
       "850.00",
       "858.75"
+     ],
+     "supplier": [
+      "Global Supplies Financial Services",
+      "Rohstoff AG Salzgitter"
      ]
     }
    },
@@ -1727,7 +1732,7 @@
      "gross": "right",
      "supplier": "open"
     },
-    "seconds": 69.4,
+    "seconds": 27.4,
     "model_alone": {
      "invoice_no": "right",
      "date": "wrong",
@@ -1753,6 +1758,8 @@
      "supplier": "right"
     },
     "open_problems": [
+     "order number: - does not stand in the PDF",
+     "bank account: - is not valid or does not stand in the PDF",
      "Net 410.10 plus tax 76.67 is not the total 480.22"
     ],
     "mistakes": {
@@ -1777,7 +1784,7 @@
      "gross": "wrong",
      "supplier": "right"
     },
-    "seconds": 22.9,
+    "seconds": 35.6,
     "model_alone": {
      "invoice_no": "right",
      "date": "right",
@@ -1803,6 +1810,7 @@
      "supplier": "right"
     },
     "open_problems": [
+     "This does not look like an invoice",
      "bank account: DE2012421242124212421242124 is not valid or does not stand in the PDF"
     ],
     "mistakes": {}
@@ -1812,9 +1820,9 @@
  "qwen2.5:7b": {
   "first": {
    "rules": {
-    "fields": 110,
+    "fields": 111,
     "right": 63,
-    "wrong": 26,
+    "wrong": 27,
     "open": 21,
     "by_field": {
      "supplier": [
@@ -1827,7 +1835,7 @@
      ],
      "date": [
       10,
-      17
+      18
      ],
      "net": [
       8,
@@ -1848,13 +1856,13 @@
     }
    },
    "model_alone": {
-    "fields": 110,
+    "fields": 111,
     "right": 105,
-    "wrong": 5,
+    "wrong": 6,
     "open": 0,
     "by_field": {
      "supplier": [
-      17,
+      16,
       18
      ],
      "invoice_no": [
@@ -1862,8 +1870,8 @@
       18
      ],
      "date": [
-      17,
-      17
+      16,
+      18
      ],
      "net": [
       17,
@@ -1878,19 +1886,19 @@
       18
      ],
      "iban": [
-      6,
+      8,
       8
      ]
     }
    },
    "checked": {
-    "fields": 110,
+    "fields": 111,
     "right": 105,
-    "wrong": 3,
-    "open": 2,
+    "wrong": 6,
+    "open": 0,
     "by_field": {
      "supplier": [
-      17,
+      16,
       18
      ],
      "invoice_no": [
@@ -1898,8 +1906,8 @@
       18
      ],
      "date": [
-      17,
-      17
+      16,
+      18
      ],
      "net": [
       17,
@@ -1914,19 +1922,19 @@
       18
      ],
      "iban": [
-      6,
+      8,
       8
      ]
     }
    },
    "second_try": {
-    "fields": 110,
+    "fields": 111,
     "right": 105,
-    "wrong": 3,
-    "open": 2,
+    "wrong": 6,
+    "open": 0,
     "by_field": {
      "supplier": [
-      17,
+      16,
       18
      ],
      "invoice_no": [
@@ -1934,8 +1942,8 @@
       18
      ],
      "date": [
-      17,
-      17
+      16,
+      18
      ],
      "net": [
       17,
@@ -1950,23 +1958,23 @@
       18
      ],
      "iban": [
-      6,
+      8,
       8
      ]
     }
    },
    "invoices": 18,
    "errors": 0,
-   "median_seconds": 60.7,
-   "wrong_without_warning": 1,
-   "invoices_all_right": 14
+   "median_seconds": 68.7,
+   "wrong_without_warning": 3,
+   "invoices_all_right": 13
   },
   "second": {
    "rules": {
     "fields": 96,
     "right": 47,
-    "wrong": 16,
-    "open": 33,
+    "wrong": 17,
+    "open": 32,
     "by_field": {
      "supplier": [
       9,
@@ -2097,18 +2105,18 @@
       13
      ],
      "gross": [
-      14,
+      15,
       16
      ],
      "iban": [
-      4,
+      3,
       4
      ]
     }
    },
    "invoices": 16,
    "errors": 0,
-   "median_seconds": 59.8,
+   "median_seconds": 75.1,
    "wrong_without_warning": 3,
    "invoices_all_right": 10
   },
@@ -2124,7 +2132,7 @@
      "gross": "wrong",
      "supplier": "right"
     },
-    "seconds": 70.0,
+    "seconds": 45.4,
     "model_alone": {
      "invoice_no": "right",
      "date": "right",
@@ -2176,7 +2184,7 @@
      "gross": "wrong",
      "supplier": "right"
     },
-    "seconds": 60.6,
+    "seconds": 74.1,
     "model_alone": {
      "invoice_no": "right",
      "date": "right",
@@ -2215,7 +2223,7 @@
      "gross": "right",
      "supplier": "right"
     },
-    "seconds": 68.3,
+    "seconds": 114.8,
     "model_alone": {
      "invoice_no": "right",
      "date": "right",
@@ -2254,7 +2262,7 @@
      "gross": "right",
      "supplier": "right"
     },
-    "seconds": 64.5,
+    "seconds": 85.2,
     "model_alone": {
      "invoice_no": "right",
      "date": "right",
@@ -2295,7 +2303,7 @@
      "gross": "wrong",
      "supplier": "right"
     },
-    "seconds": 107.7,
+    "seconds": 71.0,
     "model_alone": {
      "invoice_no": "right",
      "date": "right",
@@ -2335,7 +2343,7 @@
      "iban": "right",
      "supplier": "right"
     },
-    "seconds": 44.5,
+    "seconds": 55.9,
     "model_alone": {
      "invoice_no": "right",
      "date": "wrong",
@@ -2382,7 +2390,7 @@
      "gross": "right",
      "supplier": "open"
     },
-    "seconds": 82.0,
+    "seconds": 134.2,
     "model_alone": {
      "invoice_no": "right",
      "date": "right",
@@ -2420,7 +2428,7 @@
      "gross": "right",
      "supplier": "open"
     },
-    "seconds": 57.6,
+    "seconds": 73.7,
     "model_alone": {
      "invoice_no": "right",
      "date": "right",
@@ -2457,7 +2465,7 @@
      "gross": "right",
      "supplier": "right"
     },
-    "seconds": 109.3,
+    "seconds": 68.7,
     "model_alone": {
      "invoice_no": "right",
      "date": "right",
@@ -2494,7 +2502,7 @@
      "gross": "wrong",
      "supplier": "open"
     },
-    "seconds": 50.3,
+    "seconds": 63.8,
     "model_alone": {
      "invoice_no": "right",
      "date": "right",
@@ -2532,7 +2540,7 @@
      "gross": "right",
      "supplier": "right"
     },
-    "seconds": 59.1,
+    "seconds": 94.7,
     "model_alone": {
      "invoice_no": "right",
      "date": "right",
@@ -2573,7 +2581,7 @@
      "iban": "right",
      "supplier": "open"
     },
-    "seconds": 50.8,
+    "seconds": 64.1,
     "model_alone": {
      "invoice_no": "right",
      "date": "right",
@@ -2612,7 +2620,7 @@
      "gross": "wrong",
      "supplier": "right"
     },
-    "seconds": 127.9,
+    "seconds": 78.5,
     "model_alone": {
      "invoice_no": "right",
      "date": "right",
@@ -2651,7 +2659,7 @@
      "gross": "right",
      "supplier": "open"
     },
-    "seconds": 55.2,
+    "seconds": 66.3,
     "model_alone": {
      "invoice_no": "right",
      "date": "right",
@@ -2690,7 +2698,7 @@
      "gross": "right",
      "supplier": "right"
     },
-    "seconds": 66.5,
+    "seconds": 109.3,
     "model_alone": {
      "invoice_no": "right",
      "date": "right",
@@ -2728,24 +2736,24 @@
      "gross": "right",
      "supplier": "open"
     },
-    "seconds": 64.0,
+    "seconds": 80.6,
     "model_alone": {
      "invoice_no": "right",
-     "date": "right",
+     "date": "wrong",
      "net": "right",
      "gross": "right",
      "supplier": "right"
     },
     "checked": {
      "invoice_no": "right",
-     "date": "right",
+     "date": "wrong",
      "net": "right",
      "gross": "right",
      "supplier": "right"
     },
     "second_try": {
      "invoice_no": "right",
-     "date": "right",
+     "date": "wrong",
      "net": "right",
      "gross": "right",
      "supplier": "right"
@@ -2753,7 +2761,12 @@
     "open_problems": [
      "bank account: DE75123456780000001234 is not valid or does not stand in the PDF"
     ],
-    "mistakes": {}
+    "mistakes": {
+     "date": [
+      "2018-05-21",
+      "2018-04-18"
+     ]
+    }
    },
    {
     "file": "Facture_DOM_BASICWL.pdf",
@@ -2766,13 +2779,13 @@
      "iban": "right",
      "supplier": "right"
     },
-    "seconds": 38.9,
+    "seconds": 51.7,
     "model_alone": {
      "invoice_no": "right",
      "date": "right",
      "net": "right",
      "gross": "right",
-     "iban": "wrong",
+     "iban": "right",
      "supplier": "right"
     },
     "checked": {
@@ -2780,7 +2793,7 @@
      "date": "right",
      "net": "right",
      "gross": "right",
-     "iban": "open",
+     "iban": "right",
      "supplier": "right"
     },
     "second_try": {
@@ -2788,18 +2801,11 @@
      "date": "right",
      "net": "right",
      "gross": "right",
-     "iban": "open",
+     "iban": "right",
      "supplier": "right"
     },
-    "open_problems": [
-     "bank account: FR20 1242 1242 1242 1242 1242 124 - BIC  is not valid or does not stand in the PDF"
-    ],
-    "mistakes": {
-     "iban": [
-      "None",
-      "FR2012421242124212421242124"
-     ]
-    }
+    "open_problems": [],
+    "mistakes": {}
    },
    {
     "file": "Facture_FR_BASICWL.pdf",
@@ -2813,7 +2819,7 @@
      "iban": "right",
      "supplier": "right"
     },
-    "seconds": 59.1,
+    "seconds": 90.3,
     "model_alone": {
      "invoice_no": "right",
      "date": "right",
@@ -2838,7 +2844,7 @@
      "net": "right",
      "tax": "right",
      "gross": "right",
-     "iban": "right",
+     "iban": "open",
      "supplier": "right"
     },
     "open_problems": [
@@ -2856,40 +2862,42 @@
     "half": "first",
     "rules": {
      "invoice_no": "right",
+     "date": "wrong",
      "net": "right",
      "gross": "wrong",
      "iban": "right",
      "supplier": "right"
     },
-    "seconds": 56.9,
+    "seconds": 58.7,
     "model_alone": {
      "invoice_no": "right",
+     "date": "wrong",
      "net": "right",
      "gross": "right",
-     "iban": "wrong",
+     "iban": "right",
      "supplier": "right"
     },
     "checked": {
      "invoice_no": "right",
+     "date": "wrong",
      "net": "right",
      "gross": "right",
-     "iban": "open",
+     "iban": "right",
      "supplier": "right"
     },
     "second_try": {
      "invoice_no": "right",
+     "date": "wrong",
      "net": "right",
      "gross": "right",
-     "iban": "open",
+     "iban": "right",
      "supplier": "right"
     },
-    "open_problems": [
-     "bank account: FR20 1242 1242 1242 1242 1242 124 - BIC  is not valid or does not stand in the PDF"
-    ],
+    "open_problems": [],
     "mistakes": {
-     "iban": [
-      "None",
-      "FR2012421242124212421242124"
+     "date": [
+      "2017-03-11",
+      "2017-11-03"
      ]
     }
    },
@@ -2905,7 +2913,7 @@
      "iban": "right",
      "supplier": "right"
     },
-    "seconds": 27.7,
+    "seconds": 41.7,
     "model_alone": {
      "invoice_no": "right",
      "date": "right",
@@ -2952,7 +2960,7 @@
      "iban": "right",
      "supplier": "right"
     },
-    "seconds": 44.2,
+    "seconds": 67.4,
     "model_alone": {
      "invoice_no": "right",
      "net": "right",
@@ -2997,7 +3005,7 @@
      "iban": "right",
      "supplier": "right"
     },
-    "seconds": 42.8,
+    "seconds": 45.5,
     "model_alone": {
      "invoice_no": "right",
      "date": "right",
@@ -3005,7 +3013,7 @@
      "tax": "right",
      "gross": "right",
      "iban": "right",
-     "supplier": "right"
+     "supplier": "wrong"
     },
     "checked": {
      "invoice_no": "right",
@@ -3014,7 +3022,7 @@
      "tax": "right",
      "gross": "right",
      "iban": "right",
-     "supplier": "right"
+     "supplier": "wrong"
     },
     "second_try": {
      "invoice_no": "right",
@@ -3023,10 +3031,15 @@
      "tax": "right",
      "gross": "right",
      "iban": "right",
-     "supplier": "right"
+     "supplier": "wrong"
     },
     "open_problems": [],
-    "mistakes": {}
+    "mistakes": {
+     "supplier": [
+      "Spielkreis",
+      "Bei Spiel GmbH"
+     ]
+    }
    },
    {
     "file": "MustangGnuaccountingBeispielRE-20190610_507.pdf",
@@ -3040,7 +3053,7 @@
      "iban": "right",
      "supplier": "right"
     },
-    "seconds": 64.6,
+    "seconds": 42.8,
     "model_alone": {
      "invoice_no": "right",
      "date": "right",
@@ -3083,7 +3096,7 @@
      "iban": "right",
      "supplier": "right"
     },
-    "seconds": 28.3,
+    "seconds": 42.6,
     "model_alone": {
      "invoice_no": "right",
      "date": "right",
@@ -3126,7 +3139,7 @@
      "iban": "right",
      "supplier": "right"
     },
-    "seconds": 32.0,
+    "seconds": 45.5,
     "model_alone": {
      "invoice_no": "right",
      "date": "right",
@@ -3168,7 +3181,7 @@
      "gross": "wrong",
      "supplier": "open"
     },
-    "seconds": 81.1,
+    "seconds": 126.2,
     "model_alone": {
      "invoice_no": "right",
      "date": "right",
@@ -3194,7 +3207,6 @@
      "supplier": "right"
     },
     "open_problems": [
-     "bank account: GLN 4304171000002 is not valid or does not stand in the PDF",
      "Net -7.90 plus tax -1.12 is not the total -8.79"
     ],
     "mistakes": {
@@ -3216,7 +3228,7 @@
      "iban": "right",
      "supplier": "right"
     },
-    "seconds": 60.7,
+    "seconds": 73.0,
     "model_alone": {
      "invoice_no": "right",
      "date": "right",
@@ -3254,11 +3266,11 @@
      "invoice_no": "open",
      "date": "right",
      "net": "open",
-     "tax": "open",
+     "tax": "wrong",
      "gross": "wrong",
      "supplier": "open"
     },
-    "seconds": 172.7,
+    "seconds": 101.2,
     "model_alone": {
      "invoice_no": "right",
      "date": "right",
@@ -3280,11 +3292,10 @@
      "date": "right",
      "net": "wrong",
      "tax": "right",
-     "gross": "open",
+     "gross": "right",
      "supplier": "wrong"
     },
     "open_problems": [
-     "bank account: DE0001346484600000000000000100038 is not valid or does not stand in the PDF",
      "Net 1062.60 plus tax 200.65 is not the total 1256.70"
     ],
     "mistakes": {
@@ -3309,7 +3320,7 @@
      "gross": "wrong",
      "supplier": "open"
     },
-    "seconds": 190.6,
+    "seconds": 116.1,
     "model_alone": {
      "invoice_no": "right",
      "date": "right",
@@ -3335,7 +3346,7 @@
      "supplier": "right"
     },
     "open_problems": [
-     "Net 457.20 plus tax 11.21 is not the total 518.99"
+     "Net 457.20 plus tax -11.21 is not the total 518.99"
     ],
     "mistakes": {
      "net": [
@@ -3343,7 +3354,7 @@
       "448.99"
      ],
      "tax": [
-      "11.21",
+      "-11.21",
       "70.00"
      ]
     }
@@ -3359,7 +3370,7 @@
      "gross": "right",
      "supplier": "right"
     },
-    "seconds": 46.7,
+    "seconds": 75.1,
     "model_alone": {
      "invoice_no": "right",
      "date": "right",
@@ -3397,7 +3408,7 @@
      "gross": "right",
      "supplier": "open"
     },
-    "seconds": 57.3,
+    "seconds": 69.3,
     "model_alone": {
      "invoice_no": "right",
      "date": "right",
@@ -3435,7 +3446,7 @@
      "gross": "wrong",
      "supplier": "right"
     },
-    "seconds": 142.6,
+    "seconds": 88.4,
     "model_alone": {
      "invoice_no": "right",
      "date": "right",
@@ -3476,7 +3487,7 @@
      "gross": "right",
      "supplier": "open"
     },
-    "seconds": 59.8,
+    "seconds": 76.4,
     "model_alone": {
      "invoice_no": "right",
      "date": "right",
@@ -3515,7 +3526,7 @@
      "gross": "wrong",
      "supplier": "right"
     },
-    "seconds": 54.4,
+    "seconds": 85.4,
     "model_alone": {
      "invoice_no": "right",
      "date": "right",
