@@ -46,20 +46,20 @@ def test_all_values_right():
 def test_invented_values_are_dropped_and_asked_again():
     text, wrong = reader.text_of(PLAIN), RIGHT | dict(gross="1.438,00", iban="DE89 3704 0044 0532 0130 00", supplier="Mosel Pack AG")
     model = FakeModel(wrong, wrong)
-    out = reader.read_with_model(model, text)
+    out = reader.read_with_model(model, text, second_try=True)
     assert [out["values"][f] for f in ("gross", "iban", "supplier")] == [None] * 3 and out["asked"] == 2
     assert "1.438,00" in model.seen[1][-1]["content"]
     assert any("bank account that was not read" in f["message"] for f in reader.findings(out, text))
-    assert reader.read_with_model(FakeModel(wrong, RIGHT), text)["problems"] == []
+    assert reader.read_with_model(FakeModel(wrong, RIGHT), text, second_try=True)["problems"] == []
 
 
 def test_second_try_keeps_good_values():
-    out = reader.read_with_model(FakeModel(RIGHT | dict(gross="9.999,00"), dict(gross="1.428,00")), reader.text_of(PLAIN))
+    out = reader.read_with_model(FakeModel(RIGHT | dict(gross="9.999,00"), dict(gross="1.428,00")), reader.text_of(PLAIN), second_try=True)
     assert out["problems"] == [] and out["values"]["invoice_no"] == "RV-2027-0114"
 
 
 def test_wrong_sum_is_a_problem():
-    out = reader.read_with_model(FakeModel(RIGHT | dict(net="1.428,00")), reader.text_of(PLAIN), second_try=False)
+    out = reader.read_with_model(FakeModel(RIGHT | dict(net="1.428,00")), reader.text_of(PLAIN))
     assert "is not the total" in out["problems"][0]["message"]
 
 

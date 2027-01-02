@@ -294,7 +294,7 @@ def reader_results():
         return
     st.subheader("How well the reader works")
     for model, res in json.loads(path.read_text()).items():
-        r = res["second"]["second_try"]
+        r = res["second"]["checked"]
         a, b, c = st.columns(3)
         a.metric(f"Fields right, {model}", f"{r['right']} of {r['fields']}")
         b.metric("Left empty for a person", r["open"])

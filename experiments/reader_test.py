@@ -87,13 +87,12 @@ def run(folder, half, part, parts):
         if agent:
             start = time.time()
             try:
-                one = reader.read_with_model(agent, x["text"], second_try=False)
-                row["seconds_one"] = round(time.time() - start, 1)
-                two = reader.read_with_model(agent, x["text"]) if one["problems"] else one
+                one = reader.read_with_model(agent, x["text"])
+                row["seconds"] = round(time.time() - start, 1)
+                two = reader.read_with_model(agent, x["text"], second_try=True) if one["problems"] else one
                 row |= dict(model_alone=grade(unchecked(one["raw"], x["text"]), x["right"]), checked=grade(one["values"], x["right"]),
-                            second_try=grade(two["values"], x["right"]), asked=two["asked"], open_problems=[p["message"] for p in two["problems"]],
-                            seconds=round(time.time() - start - (row["seconds_one"] if one["problems"] else 0), 1))
-                row["mistakes"] = {k: [str(two["values"][k]), str(x["right"][k])] for k, g in row["second_try"].items() if g != "right"}
+                            second_try=grade(two["values"], x["right"]), open_problems=[p["message"] for p in one["problems"]])
+                row["mistakes"] = {k: [str(one["values"][k]), str(x["right"][k])] for k, g in row["checked"].items() if g != "right"}
             except Unavailable as e:
                 row["error"] = str(e)
         rows.append(row)
@@ -113,9 +112,8 @@ def summary(rows):
         times = sorted(r["seconds"] for r in mine if "seconds" in r)
         out[half] |= dict(invoices=len(mine), errors=sum("error" in r for r in mine), median_seconds=times[len(times) // 2] if times else None,
                           # the dangerous case: something is wrong and the person gets no special warning about it
-                          wrong_without_warning=sum("wrong" in r["second_try"].values() and not r["open_problems"] for r in mine if "second_try" in r),
-                          asked_twice=sum(r.get("asked") == 2 for r in mine),
-                          invoices_all_right=sum(all(g == "right" for g in r["second_try"].values()) for r in mine if "second_try" in r))
+                          wrong_without_warning=sum("wrong" in r["checked"].values() and not r["open_problems"] for r in mine if "checked" in r),
+                          invoices_all_right=sum(all(g == "right" for g in r["checked"].values()) for r in mine if "checked" in r))
     return out
 
 

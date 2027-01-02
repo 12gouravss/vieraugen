@@ -3,7 +3,6 @@
 The model only suggests values. Written checks decide which of them are kept:
 - a value counts only if it really stands in the PDF, so an invented number is dropped
 - the bank account needs valid check digits, and net plus tax has to give the total
-- if something does not fit, the model gets one second try with the list of problems
 - what is still unclear stays empty, and a person fills it in
 
 Scanned pages without text are refused. Nothing is paid or approved here: the result goes to the review desk.
@@ -144,8 +143,10 @@ def _ask(agent, messages):
     return (data if isinstance(data, dict) else {}), content
 
 
-def read_with_model(agent, text, second_try=True):
-    """Returns the kept values, the open problems and how many times the model was asked."""
+def read_with_model(agent, text, second_try=False):
+    """Returns the kept values, the open problems and how many times the model was asked.
+
+    With second_try the model gets the list of problems and reads again. In the test this took longer and was not better, so it is off."""
     shown = text.replace("<", "\u2039")
     messages = [{"role": "system", "content": SYSTEM}, {"role": "user", "content": f"<invoice>\n{shown}\n</invoice>"}]
     raw, content = _ask(agent, messages)
