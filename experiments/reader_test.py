@@ -27,10 +27,12 @@ TESTED = ("supplier", "invoice_no", "date", "net", "tax", "gross", "iban")
 def answers(inv, text):
     """The right values from the machine data, as far as they stand in the PDF."""
     d = "".join(c for c in inv["date"] if c.isdigit())
-    raw = dict(supplier=inv["supplier"].strip().splitlines()[0 if not inv["supplier"].startswith("GLN") else -1] if inv["supplier"] else "",
-               invoice_no=inv["invoice_no"], date=f"{d[:4]}-{d[4:6]}-{d[6:8]}", iban=inv["iban"],
+    raw = dict(invoice_no=inv["invoice_no"], date=f"{d[:4]}-{d[4:6]}-{d[6:8]}", iban=inv["iban"],
                **{k: f"{inv[k]:.2f}" if inv[k] is not None else "" for k in ("net", "tax", "gross")})
-    return {k: v for k, v in reader.verify(raw, text)[0].items() if k in TESTED and v is not None and v != 0}
+    right = {k: v for k, v in reader.verify(raw, text)[0].items() if k in TESTED and v is not None and v != 0}
+    # some samples give two lines, such as a short name and the legal name. Each of them is a right answer
+    names = [s.strip() for s in inv["supplier"].splitlines() if s.strip() and not s.startswith("GLN") and reader.packed(s) in reader.packed(text)]
+    return right | (dict(supplier="\n".join(names)) if names else {})
 
 
 def invoices(folder):
@@ -54,8 +56,8 @@ def same(field, got, right):
     if got is None:
         return False
     if field == "supplier":
-        a, b = reader.packed(str(got)), reader.packed(str(right))
-        return a == b or (min(len(a), len(b)) >= 6 and (a in b or b in a))
+        a = reader.packed(str(got))
+        return any(a == b or (min(len(a), len(b)) >= 6 and (a in b or b in a)) for b in map(reader.packed, str(right).splitlines()))
     if field == "invoice_no":
         return reader.packed(got) == reader.packed(right)
     return got == right
@@ -110,6 +112,8 @@ def summary(rows):
                                       by_field={k: [sum(a == k and b == "right" for a, b in graded), sum(a == k for a, _ in graded)] for k in TESTED})
         times = sorted(r["seconds"] for r in mine if "seconds" in r)
         out[half] |= dict(invoices=len(mine), errors=sum("error" in r for r in mine), median_seconds=times[len(times) // 2] if times else None,
+                          # the dangerous case: something is wrong and the person gets no special warning about it
+                          wrong_without_warning=sum("wrong" in r["second_try"].values() and not r["open_problems"] for r in mine if "second_try" in r),
                           asked_twice=sum(r.get("asked") == 2 for r in mine),
                           invoices_all_right=sum(all(g == "right" for g in r["second_try"].values()) for r in mine if "second_try" in r))
     return out

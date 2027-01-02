@@ -35,7 +35,7 @@ supplier: the company that sends the invoice and gets the money, not the custome
 invoice_no: the number of this invoice, not the customer, order, delivery or tax number
 date: the date of the invoice, not the delivery or payment date, as YYYY-MM-DD
 order_no: the number of the customer's order
-net: the total before tax. tax: the total tax amount, not the rate. gross: the total with tax. Negative for a credit note if it is written so
+net: the total before tax, after all discounts and extra charges. tax: the total tax amount, not the rate. gross: the total with tax. Negative for a credit note if it is written so
 currency: three letters such as EUR. iban: the bank account of the supplier
 Answer with one JSON object with exactly these keys."""
 
@@ -51,6 +51,7 @@ def text_of(data):
             text = "\n".join(p.extract_text() or "" for p in pages)
     except (PyPdfError, ValueError, KeyError, TypeError, AttributeError, IndexError, RecursionError, NotImplementedError, ZeroDivisionError) as e:
         raise NotAnInvoice("The PDF cannot be read.") from e
+    text = text.encode("utf-8", "ignore").decode()        # broken fonts can give characters that cannot be sent
     if len(text.strip()) < 40:
         raise NotAnInvoice("The PDF has no readable text. It is probably a scan.")
     lines = [re.sub(r" {3,}", "   ", line.rstrip()) for line in text.splitlines()]
