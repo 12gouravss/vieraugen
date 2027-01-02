@@ -1,0 +1,3636 @@
+{
+ "qwen2.5:3b": {
+  "first": {
+   "rules": {
+    "fields": 110,
+    "right": 63,
+    "wrong": 26,
+    "open": 21,
+    "by_field": {
+     "supplier": [
+      14,
+      18
+     ],
+     "invoice_no": [
+      4,
+      18
+     ],
+     "date": [
+      10,
+      17
+     ],
+     "net": [
+      8,
+      18
+     ],
+     "tax": [
+      8,
+      13
+     ],
+     "gross": [
+      11,
+      18
+     ],
+     "iban": [
+      8,
+      8
+     ]
+    }
+   },
+   "model_alone": {
+    "fields": 110,
+    "right": 101,
+    "wrong": 9,
+    "open": 0,
+    "by_field": {
+     "supplier": [
+      18,
+      18
+     ],
+     "invoice_no": [
+      18,
+      18
+     ],
+     "date": [
+      16,
+      17
+     ],
+     "net": [
+      14,
+      18
+     ],
+     "tax": [
+      12,
+      13
+     ],
+     "gross": [
+      17,
+      18
+     ],
+     "iban": [
+      6,
+      8
+     ]
+    }
+   },
+   "checked": {
+    "fields": 110,
+    "right": 101,
+    "wrong": 6,
+    "open": 3,
+    "by_field": {
+     "supplier": [
+      18,
+      18
+     ],
+     "invoice_no": [
+      18,
+      18
+     ],
+     "date": [
+      16,
+      17
+     ],
+     "net": [
+      14,
+      18
+     ],
+     "tax": [
+      12,
+      13
+     ],
+     "gross": [
+      17,
+      18
+     ],
+     "iban": [
+      6,
+      8
+     ]
+    }
+   },
+   "second_try": {
+    "fields": 110,
+    "right": 101,
+    "wrong": 6,
+    "open": 3,
+    "by_field": {
+     "supplier": [
+      18,
+      18
+     ],
+     "invoice_no": [
+      18,
+      18
+     ],
+     "date": [
+      16,
+      17
+     ],
+     "net": [
+      14,
+      18
+     ],
+     "tax": [
+      12,
+      13
+     ],
+     "gross": [
+      17,
+      18
+     ],
+     "iban": [
+      6,
+      8
+     ]
+    }
+   },
+   "invoices": 18,
+   "errors": 0,
+   "median_seconds": 25.5,
+   "wrong_without_warning": 0,
+   "asked_twice": 11,
+   "invoices_all_right": 12
+  },
+  "second": {
+   "rules": {
+    "fields": 96,
+    "right": 47,
+    "wrong": 16,
+    "open": 33,
+    "by_field": {
+     "supplier": [
+      9,
+      16
+     ],
+     "invoice_no": [
+      4,
+      16
+     ],
+     "date": [
+      11,
+      15
+     ],
+     "net": [
+      2,
+      16
+     ],
+     "tax": [
+      7,
+      13
+     ],
+     "gross": [
+      10,
+      16
+     ],
+     "iban": [
+      4,
+      4
+     ]
+    }
+   },
+   "model_alone": {
+    "fields": 96,
+    "right": 81,
+    "wrong": 15,
+    "open": 0,
+    "by_field": {
+     "supplier": [
+      15,
+      16
+     ],
+     "invoice_no": [
+      15,
+      16
+     ],
+     "date": [
+      11,
+      15
+     ],
+     "net": [
+      11,
+      16
+     ],
+     "tax": [
+      11,
+      13
+     ],
+     "gross": [
+      14,
+      16
+     ],
+     "iban": [
+      4,
+      4
+     ]
+    }
+   },
+   "checked": {
+    "fields": 96,
+    "right": 81,
+    "wrong": 10,
+    "open": 5,
+    "by_field": {
+     "supplier": [
+      15,
+      16
+     ],
+     "invoice_no": [
+      15,
+      16
+     ],
+     "date": [
+      11,
+      15
+     ],
+     "net": [
+      11,
+      16
+     ],
+     "tax": [
+      11,
+      13
+     ],
+     "gross": [
+      14,
+      16
+     ],
+     "iban": [
+      4,
+      4
+     ]
+    }
+   },
+   "second_try": {
+    "fields": 96,
+    "right": 79,
+    "wrong": 10,
+    "open": 7,
+    "by_field": {
+     "supplier": [
+      15,
+      16
+     ],
+     "invoice_no": [
+      15,
+      16
+     ],
+     "date": [
+      11,
+      15
+     ],
+     "net": [
+      10,
+      16
+     ],
+     "tax": [
+      11,
+      13
+     ],
+     "gross": [
+      14,
+      16
+     ],
+     "iban": [
+      3,
+      4
+     ]
+    }
+   },
+   "invoices": 16,
+   "errors": 0,
+   "median_seconds": 23.8,
+   "wrong_without_warning": 1,
+   "asked_twice": 10,
+   "invoices_all_right": 8
+  },
+  "rows": [
+   {
+    "file": "Avoir_FR_type381_BASIC.pdf",
+    "half": "second",
+    "rules": {
+     "invoice_no": "wrong",
+     "date": "right",
+     "net": "wrong",
+     "tax": "open",
+     "gross": "wrong",
+     "supplier": "right"
+    },
+    "seconds_one": 11.9,
+    "model_alone": {
+     "invoice_no": "right",
+     "date": "right",
+     "net": "wrong",
+     "tax": "wrong",
+     "gross": "wrong",
+     "supplier": "right"
+    },
+    "checked": {
+     "invoice_no": "right",
+     "date": "right",
+     "net": "wrong",
+     "tax": "wrong",
+     "gross": "open",
+     "supplier": "right"
+    },
+    "second_try": {
+     "invoice_no": "right",
+     "date": "right",
+     "net": "wrong",
+     "tax": "wrong",
+     "gross": "open",
+     "supplier": "right"
+    },
+    "asked": 2,
+    "open_problems": [
+     "total amount: -253.95 does not stand in the PDF"
+    ],
+    "seconds": 10.7,
+    "mistakes": {
+     "net": [
+      "-233.47",
+      "218.48"
+     ],
+     "tax": [
+      "-20.48",
+      "14.99"
+     ],
+     "gross": [
+      "None",
+      "233.47"
+     ]
+    }
+   },
+   {
+    "file": "EN16931_1_Teilrechnung.pdf",
+    "half": "second",
+    "rules": {
+     "invoice_no": "open",
+     "date": "wrong",
+     "net": "open",
+     "tax": "wrong",
+     "gross": "wrong",
+     "supplier": "right"
+    },
+    "seconds_one": 38.4,
+    "model_alone": {
+     "invoice_no": "right",
+     "date": "right",
+     "net": "right",
+     "tax": "right",
+     "gross": "right",
+     "supplier": "right"
+    },
+    "checked": {
+     "invoice_no": "right",
+     "date": "right",
+     "net": "right",
+     "tax": "right",
+     "gross": "right",
+     "supplier": "right"
+    },
+    "second_try": {
+     "invoice_no": "right",
+     "date": "right",
+     "net": "right",
+     "tax": "right",
+     "gross": "right",
+     "supplier": "right"
+    },
+    "asked": 1,
+    "open_problems": [],
+    "seconds": 38.4,
+    "mistakes": {}
+   },
+   {
+    "file": "EN16931_2_Teilrechnung.pdf",
+    "half": "first",
+    "rules": {
+     "invoice_no": "open",
+     "date": "wrong",
+     "net": "open",
+     "tax": "right",
+     "gross": "right",
+     "supplier": "right"
+    },
+    "seconds_one": 46.5,
+    "model_alone": {
+     "invoice_no": "right",
+     "date": "right",
+     "net": "right",
+     "tax": "right",
+     "gross": "right",
+     "supplier": "right"
+    },
+    "checked": {
+     "invoice_no": "right",
+     "date": "right",
+     "net": "right",
+     "tax": "right",
+     "gross": "right",
+     "supplier": "right"
+    },
+    "second_try": {
+     "invoice_no": "right",
+     "date": "right",
+     "net": "right",
+     "tax": "right",
+     "gross": "right",
+     "supplier": "right"
+    },
+    "asked": 1,
+    "open_problems": [],
+    "seconds": 46.5,
+    "mistakes": {}
+   },
+   {
+    "file": "EN16931_AbweichenderZahlungsempf.pdf",
+    "half": "first",
+    "rules": {
+     "invoice_no": "open",
+     "date": "right",
+     "net": "open",
+     "tax": "right",
+     "gross": "right",
+     "supplier": "right"
+    },
+    "seconds_one": 48.5,
+    "model_alone": {
+     "invoice_no": "right",
+     "date": "right",
+     "net": "right",
+     "tax": "right",
+     "gross": "right",
+     "supplier": "right"
+    },
+    "checked": {
+     "invoice_no": "right",
+     "date": "right",
+     "net": "right",
+     "tax": "right",
+     "gross": "right",
+     "supplier": "right"
+    },
+    "second_try": {
+     "invoice_no": "right",
+     "date": "right",
+     "net": "right",
+     "tax": "right",
+     "gross": "right",
+     "supplier": "right"
+    },
+    "asked": 2,
+    "open_problems": [],
+    "seconds": 23.2,
+    "mistakes": {}
+   },
+   {
+    "file": "EN16931_Betriebskostenabrechnung.pdf",
+    "half": "second",
+    "rules": {
+     "invoice_no": "wrong",
+     "date": "right",
+     "net": "open",
+     "tax": "right",
+     "gross": "wrong",
+     "supplier": "right"
+    },
+    "seconds_one": 18.4,
+    "model_alone": {
+     "invoice_no": "right",
+     "date": "right",
+     "net": "right",
+     "tax": "right",
+     "gross": "right",
+     "supplier": "right"
+    },
+    "checked": {
+     "invoice_no": "right",
+     "date": "right",
+     "net": "right",
+     "tax": "right",
+     "gross": "right",
+     "supplier": "right"
+    },
+    "second_try": {
+     "invoice_no": "right",
+     "date": "right",
+     "net": "right",
+     "tax": "right",
+     "gross": "right",
+     "supplier": "right"
+    },
+    "asked": 1,
+    "open_problems": [],
+    "seconds": 18.4,
+    "mistakes": {}
+   },
+   {
+    "file": "EN16931_Elektron.pdf",
+    "half": "second",
+    "rules": {
+     "invoice_no": "right",
+     "date": "wrong",
+     "net": "open",
+     "tax": "right",
+     "gross": "right",
+     "iban": "right",
+     "supplier": "right"
+    },
+    "seconds_one": 31.8,
+    "model_alone": {
+     "invoice_no": "right",
+     "date": "wrong",
+     "net": "right",
+     "tax": "right",
+     "gross": "right",
+     "iban": "right",
+     "supplier": "right"
+    },
+    "checked": {
+     "invoice_no": "right",
+     "date": "open",
+     "net": "right",
+     "tax": "right",
+     "gross": "right",
+     "iban": "right",
+     "supplier": "right"
+    },
+    "second_try": {
+     "invoice_no": "right",
+     "date": "open",
+     "net": "right",
+     "tax": "right",
+     "gross": "right",
+     "iban": "right",
+     "supplier": "right"
+    },
+    "asked": 2,
+    "open_problems": [
+     "date: 2018-03-25 does not stand in the PDF"
+    ],
+    "seconds": 32.2,
+    "mistakes": {
+     "date": [
+      "None",
+      "2018-04-25"
+     ]
+    }
+   },
+   {
+    "file": "EN16931_ElektronischeAdresse.pdf",
+    "half": "second",
+    "rules": {
+     "invoice_no": "open",
+     "date": "wrong",
+     "net": "open",
+     "tax": "right",
+     "gross": "right",
+     "supplier": "open"
+    },
+    "seconds_one": 55.5,
+    "model_alone": {
+     "invoice_no": "right",
+     "date": "wrong",
+     "net": "right",
+     "tax": "right",
+     "gross": "right",
+     "supplier": "right"
+    },
+    "checked": {
+     "invoice_no": "right",
+     "date": "wrong",
+     "net": "right",
+     "tax": "right",
+     "gross": "right",
+     "supplier": "right"
+    },
+    "second_try": {
+     "invoice_no": "right",
+     "date": "wrong",
+     "net": "right",
+     "tax": "right",
+     "gross": "right",
+     "supplier": "right"
+    },
+    "asked": 1,
+    "open_problems": [],
+    "seconds": 55.5,
+    "mistakes": {
+     "date": [
+      "2018-09-29",
+      "2018-10-01"
+     ]
+    }
+   },
+   {
+    "file": "EN16931_Haftpflichtversicherung_Versicherungssteuer.pdf",
+    "half": "second",
+    "rules": {
+     "invoice_no": "open",
+     "date": "right",
+     "net": "open",
+     "gross": "right",
+     "supplier": "open"
+    },
+    "seconds_one": 43.7,
+    "model_alone": {
+     "invoice_no": "right",
+     "date": "right",
+     "net": "right",
+     "gross": "right",
+     "supplier": "right"
+    },
+    "checked": {
+     "invoice_no": "right",
+     "date": "right",
+     "net": "right",
+     "gross": "right",
+     "supplier": "right"
+    },
+    "second_try": {
+     "invoice_no": "right",
+     "date": "right",
+     "net": "right",
+     "gross": "right",
+     "supplier": "right"
+    },
+    "asked": 2,
+    "open_problems": [],
+    "seconds": 29.3,
+    "mistakes": {}
+   },
+   {
+    "file": "EN16931_Innergemeinschaftliche_Lieferungen.pdf",
+    "half": "first",
+    "rules": {
+     "invoice_no": "open",
+     "date": "right",
+     "net": "open",
+     "gross": "right",
+     "supplier": "right"
+    },
+    "seconds_one": 18.4,
+    "model_alone": {
+     "invoice_no": "right",
+     "date": "right",
+     "net": "right",
+     "gross": "right",
+     "supplier": "right"
+    },
+    "checked": {
+     "invoice_no": "right",
+     "date": "right",
+     "net": "right",
+     "gross": "right",
+     "supplier": "right"
+    },
+    "second_try": {
+     "invoice_no": "right",
+     "date": "right",
+     "net": "right",
+     "gross": "right",
+     "supplier": "right"
+    },
+    "asked": 2,
+    "open_problems": [],
+    "seconds": 11.6,
+    "mistakes": {}
+   },
+   {
+    "file": "EN16931_Kraftfahrversicherung_Bruttopreise.pdf",
+    "half": "first",
+    "rules": {
+     "invoice_no": "open",
+     "date": "wrong",
+     "net": "open",
+     "gross": "wrong",
+     "supplier": "open"
+    },
+    "seconds_one": 37.6,
+    "model_alone": {
+     "invoice_no": "right",
+     "date": "right",
+     "net": "right",
+     "gross": "right",
+     "supplier": "right"
+    },
+    "checked": {
+     "invoice_no": "right",
+     "date": "right",
+     "net": "right",
+     "gross": "right",
+     "supplier": "right"
+    },
+    "second_try": {
+     "invoice_no": "right",
+     "date": "right",
+     "net": "right",
+     "gross": "right",
+     "supplier": "right"
+    },
+    "asked": 2,
+    "open_problems": [],
+    "seconds": 35.0,
+    "mistakes": {}
+   },
+   {
+    "file": "EN16931_OEPNV.pdf",
+    "half": "second",
+    "rules": {
+     "invoice_no": "open",
+     "date": "right",
+     "net": "open",
+     "tax": "right",
+     "gross": "right",
+     "supplier": "right"
+    },
+    "seconds_one": 38.6,
+    "model_alone": {
+     "invoice_no": "right",
+     "date": "right",
+     "net": "right",
+     "tax": "right",
+     "gross": "right",
+     "supplier": "right"
+    },
+    "checked": {
+     "invoice_no": "right",
+     "date": "right",
+     "net": "right",
+     "tax": "right",
+     "gross": "right",
+     "supplier": "right"
+    },
+    "second_try": {
+     "invoice_no": "right",
+     "date": "right",
+     "net": "right",
+     "tax": "right",
+     "gross": "right",
+     "supplier": "right"
+    },
+    "asked": 2,
+    "open_problems": [],
+    "seconds": 21.5,
+    "mistakes": {}
+   },
+   {
+    "file": "EN16931_Physiotherapeut.pdf",
+    "half": "second",
+    "rules": {
+     "invoice_no": "open",
+     "date": "right",
+     "net": "open",
+     "gross": "right",
+     "iban": "right",
+     "supplier": "open"
+    },
+    "seconds_one": 35.9,
+    "model_alone": {
+     "invoice_no": "right",
+     "date": "right",
+     "net": "right",
+     "gross": "right",
+     "iban": "right",
+     "supplier": "right"
+    },
+    "checked": {
+     "invoice_no": "right",
+     "date": "right",
+     "net": "right",
+     "gross": "right",
+     "iban": "right",
+     "supplier": "right"
+    },
+    "second_try": {
+     "invoice_no": "right",
+     "date": "right",
+     "net": "right",
+     "gross": "right",
+     "iban": "right",
+     "supplier": "right"
+    },
+    "asked": 2,
+    "open_problems": [],
+    "seconds": 23.8,
+    "mistakes": {}
+   },
+   {
+    "file": "EN16931_Rabatte.pdf",
+    "half": "second",
+    "rules": {
+     "invoice_no": "open",
+     "date": "wrong",
+     "net": "open",
+     "tax": "wrong",
+     "gross": "wrong",
+     "supplier": "right"
+    },
+    "seconds_one": 20.8,
+    "model_alone": {
+     "invoice_no": "right",
+     "date": "right",
+     "net": "right",
+     "tax": "right",
+     "gross": "right",
+     "supplier": "right"
+    },
+    "checked": {
+     "invoice_no": "right",
+     "date": "right",
+     "net": "right",
+     "tax": "right",
+     "gross": "right",
+     "supplier": "right"
+    },
+    "second_try": {
+     "invoice_no": "right",
+     "date": "right",
+     "net": "right",
+     "tax": "right",
+     "gross": "right",
+     "supplier": "right"
+    },
+    "asked": 1,
+    "open_problems": [],
+    "seconds": 20.8,
+    "mistakes": {}
+   },
+   {
+    "file": "EN16931_Rechnungskorrektur.pdf",
+    "half": "first",
+    "rules": {
+     "invoice_no": "open",
+     "date": "wrong",
+     "net": "open",
+     "tax": "wrong",
+     "gross": "right",
+     "supplier": "open"
+    },
+    "seconds_one": 38.7,
+    "model_alone": {
+     "invoice_no": "right",
+     "date": "wrong",
+     "net": "wrong",
+     "tax": "right",
+     "gross": "right",
+     "supplier": "right"
+    },
+    "checked": {
+     "invoice_no": "right",
+     "date": "open",
+     "net": "wrong",
+     "tax": "right",
+     "gross": "right",
+     "supplier": "right"
+    },
+    "second_try": {
+     "invoice_no": "right",
+     "date": "open",
+     "net": "wrong",
+     "tax": "right",
+     "gross": "right",
+     "supplier": "right"
+    },
+    "asked": 2,
+    "open_problems": [
+     "date: 2018-08-16 does not stand in the PDF",
+     "Net -7.90 plus tax -1.12 is not the total -8.79"
+    ],
+    "seconds": 30.8,
+    "mistakes": {
+     "date": [
+      "None",
+      "2018-09-16"
+     ],
+     "net": [
+      "-7.90",
+      "-7.67"
+     ]
+    }
+   },
+   {
+    "file": "EN16931_Reisekostenabrechnung.pdf",
+    "half": "first",
+    "rules": {
+     "invoice_no": "open",
+     "date": "right",
+     "net": "open",
+     "tax": "right",
+     "gross": "right",
+     "supplier": "right"
+    },
+    "seconds_one": 47.2,
+    "model_alone": {
+     "invoice_no": "right",
+     "date": "right",
+     "net": "right",
+     "tax": "right",
+     "gross": "right",
+     "supplier": "right"
+    },
+    "checked": {
+     "invoice_no": "right",
+     "date": "right",
+     "net": "right",
+     "tax": "right",
+     "gross": "right",
+     "supplier": "right"
+    },
+    "second_try": {
+     "invoice_no": "right",
+     "date": "right",
+     "net": "right",
+     "tax": "right",
+     "gross": "right",
+     "supplier": "right"
+    },
+    "asked": 1,
+    "open_problems": [],
+    "seconds": 47.2,
+    "mistakes": {}
+   },
+   {
+    "file": "EN16931_Sachversicherung_berechneter_Steuersatz.pdf",
+    "half": "first",
+    "rules": {
+     "invoice_no": "open",
+     "date": "wrong",
+     "net": "open",
+     "gross": "right",
+     "supplier": "open"
+    },
+    "seconds_one": 45.8,
+    "model_alone": {
+     "invoice_no": "right",
+     "date": "right",
+     "net": "right",
+     "gross": "right",
+     "supplier": "right"
+    },
+    "checked": {
+     "invoice_no": "right",
+     "date": "right",
+     "net": "right",
+     "gross": "right",
+     "supplier": "right"
+    },
+    "second_try": {
+     "invoice_no": "right",
+     "date": "right",
+     "net": "right",
+     "gross": "right",
+     "supplier": "right"
+    },
+    "asked": 2,
+    "open_problems": [],
+    "seconds": 27.0,
+    "mistakes": {}
+   },
+   {
+    "file": "Facture_DOM_BASICWL.pdf",
+    "half": "first",
+    "rules": {
+     "invoice_no": "right",
+     "date": "right",
+     "net": "right",
+     "gross": "right",
+     "iban": "right",
+     "supplier": "right"
+    },
+    "seconds_one": 28.2,
+    "model_alone": {
+     "invoice_no": "right",
+     "date": "right",
+     "net": "right",
+     "gross": "right",
+     "iban": "wrong",
+     "supplier": "right"
+    },
+    "checked": {
+     "invoice_no": "right",
+     "date": "right",
+     "net": "right",
+     "gross": "right",
+     "iban": "open",
+     "supplier": "right"
+    },
+    "second_try": {
+     "invoice_no": "right",
+     "date": "right",
+     "net": "right",
+     "gross": "right",
+     "iban": "open",
+     "supplier": "right"
+    },
+    "asked": 2,
+    "open_problems": [],
+    "seconds": 25.5,
+    "mistakes": {
+     "iban": [
+      "None",
+      "FR2012421242124212421242124"
+     ]
+    }
+   },
+   {
+    "file": "Facture_FR_BASICWL.pdf",
+    "half": "second",
+    "rules": {
+     "invoice_no": "right",
+     "date": "right",
+     "net": "right",
+     "tax": "open",
+     "gross": "right",
+     "iban": "right",
+     "supplier": "right"
+    },
+    "seconds_one": 34.7,
+    "model_alone": {
+     "invoice_no": "right",
+     "date": "right",
+     "net": "wrong",
+     "tax": "right",
+     "gross": "right",
+     "iban": "right",
+     "supplier": "right"
+    },
+    "checked": {
+     "invoice_no": "right",
+     "date": "right",
+     "net": "open",
+     "tax": "right",
+     "gross": "right",
+     "iban": "right",
+     "supplier": "right"
+    },
+    "second_try": {
+     "invoice_no": "right",
+     "date": "right",
+     "net": "open",
+     "tax": "right",
+     "gross": "right",
+     "iban": "open",
+     "supplier": "right"
+    },
+    "asked": 2,
+    "open_problems": [],
+    "seconds": 23.7,
+    "mistakes": {
+     "net": [
+      "None",
+      "624.90"
+     ],
+     "iban": [
+      "None",
+      "FR2012421242124212421242124"
+     ]
+    }
+   },
+   {
+    "file": "Facture_UE_BASICWL.pdf",
+    "half": "first",
+    "rules": {
+     "invoice_no": "right",
+     "net": "right",
+     "gross": "wrong",
+     "iban": "right",
+     "supplier": "right"
+    },
+    "seconds_one": 34.8,
+    "model_alone": {
+     "invoice_no": "right",
+     "net": "right",
+     "gross": "right",
+     "iban": "wrong",
+     "supplier": "right"
+    },
+    "checked": {
+     "invoice_no": "right",
+     "net": "right",
+     "gross": "right",
+     "iban": "open",
+     "supplier": "right"
+    },
+    "second_try": {
+     "invoice_no": "right",
+     "net": "right",
+     "gross": "right",
+     "iban": "open",
+     "supplier": "right"
+    },
+    "asked": 2,
+    "open_problems": [
+     "Net 2076.76 plus tax 2076.76 is not the total 2076.76"
+    ],
+    "seconds": 29.7,
+    "mistakes": {
+     "iban": [
+      "None",
+      "FR2012421242124212421242124"
+     ]
+    }
+   },
+   {
+    "file": "MustangGnuaccountingBeispielRE-20140703_502.pdf",
+    "half": "first",
+    "rules": {
+     "invoice_no": "wrong",
+     "date": "right",
+     "net": "right",
+     "tax": "wrong",
+     "gross": "right",
+     "iban": "right",
+     "supplier": "right"
+    },
+    "seconds_one": 21.8,
+    "model_alone": {
+     "invoice_no": "right",
+     "date": "right",
+     "net": "right",
+     "tax": "right",
+     "gross": "right",
+     "iban": "right",
+     "supplier": "right"
+    },
+    "checked": {
+     "invoice_no": "right",
+     "date": "right",
+     "net": "right",
+     "tax": "right",
+     "gross": "right",
+     "iban": "right",
+     "supplier": "right"
+    },
+    "second_try": {
+     "invoice_no": "right",
+     "date": "right",
+     "net": "right",
+     "tax": "right",
+     "gross": "right",
+     "iban": "right",
+     "supplier": "right"
+    },
+    "asked": 1,
+    "open_problems": [],
+    "seconds": 21.8,
+    "mistakes": {}
+   },
+   {
+    "file": "MustangGnuaccountingBeispielRE-20151008_504.pdf",
+    "half": "second",
+    "rules": {
+     "invoice_no": "open",
+     "net": "right",
+     "tax": "right",
+     "gross": "right",
+     "iban": "right",
+     "supplier": "right"
+    },
+    "seconds_one": 27.8,
+    "model_alone": {
+     "invoice_no": "right",
+     "net": "right",
+     "tax": "right",
+     "gross": "right",
+     "iban": "right",
+     "supplier": "right"
+    },
+    "checked": {
+     "invoice_no": "right",
+     "net": "right",
+     "tax": "right",
+     "gross": "right",
+     "iban": "right",
+     "supplier": "right"
+    },
+    "second_try": {
+     "invoice_no": "right",
+     "net": "right",
+     "tax": "right",
+     "gross": "right",
+     "iban": "right",
+     "supplier": "right"
+    },
+    "asked": 1,
+    "open_problems": [],
+    "seconds": 27.8,
+    "mistakes": {}
+   },
+   {
+    "file": "MustangGnuaccountingBeispielRE-20170509_505.pdf",
+    "half": "first",
+    "rules": {
+     "invoice_no": "wrong",
+     "date": "wrong",
+     "net": "right",
+     "tax": "right",
+     "gross": "right",
+     "iban": "right",
+     "supplier": "right"
+    },
+    "seconds_one": 27.1,
+    "model_alone": {
+     "invoice_no": "right",
+     "date": "right",
+     "net": "right",
+     "tax": "right",
+     "gross": "right",
+     "iban": "right",
+     "supplier": "right"
+    },
+    "checked": {
+     "invoice_no": "right",
+     "date": "right",
+     "net": "right",
+     "tax": "right",
+     "gross": "right",
+     "iban": "right",
+     "supplier": "right"
+    },
+    "second_try": {
+     "invoice_no": "right",
+     "date": "right",
+     "net": "right",
+     "tax": "right",
+     "gross": "right",
+     "iban": "right",
+     "supplier": "right"
+    },
+    "asked": 1,
+    "open_problems": [],
+    "seconds": 27.1,
+    "mistakes": {}
+   },
+   {
+    "file": "MustangGnuaccountingBeispielRE-20190610_507.pdf",
+    "half": "first",
+    "rules": {
+     "invoice_no": "wrong",
+     "date": "right",
+     "net": "right",
+     "tax": "right",
+     "gross": "wrong",
+     "iban": "right",
+     "supplier": "right"
+    },
+    "seconds_one": 12.2,
+    "model_alone": {
+     "invoice_no": "right",
+     "date": "right",
+     "net": "right",
+     "tax": "right",
+     "gross": "right",
+     "iban": "right",
+     "supplier": "right"
+    },
+    "checked": {
+     "invoice_no": "right",
+     "date": "right",
+     "net": "right",
+     "tax": "right",
+     "gross": "right",
+     "iban": "right",
+     "supplier": "right"
+    },
+    "second_try": {
+     "invoice_no": "right",
+     "date": "right",
+     "net": "right",
+     "tax": "right",
+     "gross": "right",
+     "iban": "right",
+     "supplier": "right"
+    },
+    "asked": 1,
+    "open_problems": [],
+    "seconds": 12.2,
+    "mistakes": {}
+   },
+   {
+    "file": "MustangGnuaccountingBeispielRE-20201121_508.pdf",
+    "half": "first",
+    "rules": {
+     "invoice_no": "wrong",
+     "date": "wrong",
+     "net": "right",
+     "tax": "right",
+     "gross": "wrong",
+     "iban": "right",
+     "supplier": "right"
+    },
+    "seconds_one": 24.2,
+    "model_alone": {
+     "invoice_no": "right",
+     "date": "right",
+     "net": "right",
+     "tax": "right",
+     "gross": "right",
+     "iban": "right",
+     "supplier": "right"
+    },
+    "checked": {
+     "invoice_no": "right",
+     "date": "right",
+     "net": "right",
+     "tax": "right",
+     "gross": "right",
+     "iban": "right",
+     "supplier": "right"
+    },
+    "second_try": {
+     "invoice_no": "right",
+     "date": "right",
+     "net": "right",
+     "tax": "right",
+     "gross": "right",
+     "iban": "right",
+     "supplier": "right"
+    },
+    "asked": 1,
+    "open_problems": [],
+    "seconds": 24.2,
+    "mistakes": {}
+   },
+   {
+    "file": "ZUGFeRD_1p0_BASIC_Einfach.pdf",
+    "half": "first",
+    "rules": {
+     "invoice_no": "wrong",
+     "date": "right",
+     "net": "right",
+     "tax": "wrong",
+     "gross": "right",
+     "iban": "right",
+     "supplier": "right"
+    },
+    "seconds_one": 23.3,
+    "model_alone": {
+     "invoice_no": "right",
+     "date": "right",
+     "net": "right",
+     "tax": "right",
+     "gross": "right",
+     "iban": "right",
+     "supplier": "right"
+    },
+    "checked": {
+     "invoice_no": "right",
+     "date": "right",
+     "net": "right",
+     "tax": "right",
+     "gross": "right",
+     "iban": "right",
+     "supplier": "right"
+    },
+    "second_try": {
+     "invoice_no": "right",
+     "date": "right",
+     "net": "right",
+     "tax": "right",
+     "gross": "right",
+     "iban": "right",
+     "supplier": "right"
+    },
+    "asked": 1,
+    "open_problems": [],
+    "seconds": 23.3,
+    "mistakes": {}
+   },
+   {
+    "file": "ZUGFeRD_1p0_BASIC_Rechnungskorrektur.pdf",
+    "half": "second",
+    "rules": {
+     "invoice_no": "open",
+     "date": "right",
+     "net": "open",
+     "tax": "wrong",
+     "gross": "wrong",
+     "supplier": "open"
+    },
+    "seconds_one": 52.7,
+    "model_alone": {
+     "invoice_no": "right",
+     "date": "right",
+     "net": "wrong",
+     "tax": "wrong",
+     "gross": "right",
+     "supplier": "right"
+    },
+    "checked": {
+     "invoice_no": "right",
+     "date": "right",
+     "net": "wrong",
+     "tax": "wrong",
+     "gross": "right",
+     "supplier": "right"
+    },
+    "second_try": {
+     "invoice_no": "right",
+     "date": "right",
+     "net": "wrong",
+     "tax": "wrong",
+     "gross": "right",
+     "supplier": "right"
+    },
+    "asked": 2,
+    "open_problems": [
+     "Net -7.90 plus tax -8.79 is not the total -8.79"
+    ],
+    "seconds": 19.6,
+    "mistakes": {
+     "net": [
+      "-7.90",
+      "-7.67"
+     ],
+     "tax": [
+      "-8.79",
+      "-1.12"
+     ]
+    }
+   },
+   {
+    "file": "ZUGFeRD_1p0_COMFORT_Rabatte.pdf",
+    "half": "first",
+    "rules": {
+     "invoice_no": "wrong",
+     "date": "right",
+     "net": "right",
+     "tax": "wrong",
+     "gross": "right",
+     "iban": "right",
+     "supplier": "right"
+    },
+    "seconds_one": 44.5,
+    "model_alone": {
+     "invoice_no": "right",
+     "date": "right",
+     "net": "wrong",
+     "tax": "right",
+     "gross": "right",
+     "iban": "right",
+     "supplier": "right"
+    },
+    "checked": {
+     "invoice_no": "right",
+     "date": "right",
+     "net": "wrong",
+     "tax": "right",
+     "gross": "right",
+     "iban": "right",
+     "supplier": "right"
+    },
+    "second_try": {
+     "invoice_no": "right",
+     "date": "right",
+     "net": "wrong",
+     "tax": "right",
+     "gross": "right",
+     "iban": "right",
+     "supplier": "right"
+    },
+    "asked": 2,
+    "open_problems": [
+     "Net -165.14 plus tax 21.31 is not the total 215.14"
+    ],
+    "seconds": 30.4,
+    "mistakes": {
+     "net": [
+      "-165.14",
+      "193.83"
+     ]
+    }
+   },
+   {
+    "file": "ZUGFeRD_1p0_EXTENDED_Kostenrechnung.pdf",
+    "half": "second",
+    "rules": {
+     "invoice_no": "open",
+     "date": "right",
+     "net": "open",
+     "tax": "open",
+     "gross": "wrong",
+     "supplier": "open"
+    },
+    "seconds_one": 26.4,
+    "model_alone": {
+     "invoice_no": "wrong",
+     "date": "wrong",
+     "net": "wrong",
+     "tax": "right",
+     "gross": "wrong",
+     "supplier": "wrong"
+    },
+    "checked": {
+     "invoice_no": "wrong",
+     "date": "open",
+     "net": "wrong",
+     "tax": "right",
+     "gross": "open",
+     "supplier": "wrong"
+    },
+    "second_try": {
+     "invoice_no": "open",
+     "date": "wrong",
+     "net": "wrong",
+     "tax": "right",
+     "gross": "right",
+     "supplier": "wrong"
+    },
+    "asked": 2,
+    "open_problems": [
+     "Net 1256.70 plus tax 200.65 is not the total 1256.70",
+     "invoice number: not found"
+    ],
+    "seconds": 12.5,
+    "mistakes": {
+     "invoice_no": [
+      "None",
+      "KR87654321012"
+     ],
+     "date": [
+      "2013-09-01",
+      "2013-10-06"
+     ],
+     "net": [
+      "1256.70",
+      "1056.05"
+     ],
+     "supplier": [
+      "KOSTENLIEFERANT GMBH",
+      "MUSTERLIEFERANT GMBH"
+     ]
+    }
+   },
+   {
+    "file": "additional-data-sample-1.pdf",
+    "half": "first",
+    "rules": {
+     "invoice_no": "wrong",
+     "date": "right",
+     "net": "open",
+     "tax": "wrong",
+     "gross": "wrong",
+     "supplier": "open"
+    },
+    "seconds_one": 30.1,
+    "model_alone": {
+     "invoice_no": "right",
+     "date": "right",
+     "net": "wrong",
+     "tax": "wrong",
+     "gross": "wrong",
+     "supplier": "right"
+    },
+    "checked": {
+     "invoice_no": "right",
+     "date": "right",
+     "net": "wrong",
+     "tax": "wrong",
+     "gross": "wrong",
+     "supplier": "right"
+    },
+    "second_try": {
+     "invoice_no": "right",
+     "date": "right",
+     "net": "wrong",
+     "tax": "wrong",
+     "gross": "wrong",
+     "supplier": "right"
+    },
+    "asked": 2,
+    "open_problems": [
+     "Net 457.20 plus tax 11.21 is not the total 448.99"
+    ],
+    "seconds": 12.3,
+    "mistakes": {
+     "net": [
+      "457.20",
+      "448.99"
+     ],
+     "tax": [
+      "11.21",
+      "70.00"
+     ],
+     "gross": [
+      "448.99",
+      "518.99"
+     ]
+    }
+   },
+   {
+    "file": "zugferd_2p0_BASIC_Taxifahrt.pdf",
+    "half": "second",
+    "rules": {
+     "invoice_no": "right",
+     "date": "right",
+     "net": "open",
+     "tax": "right",
+     "gross": "right",
+     "supplier": "right"
+    },
+    "seconds_one": 30.3,
+    "model_alone": {
+     "invoice_no": "right",
+     "date": "right",
+     "net": "right",
+     "tax": "right",
+     "gross": "right",
+     "supplier": "right"
+    },
+    "checked": {
+     "invoice_no": "right",
+     "date": "right",
+     "net": "right",
+     "tax": "right",
+     "gross": "right",
+     "supplier": "right"
+    },
+    "second_try": {
+     "invoice_no": "right",
+     "date": "right",
+     "net": "right",
+     "tax": "right",
+     "gross": "right",
+     "supplier": "right"
+    },
+    "asked": 1,
+    "open_problems": [],
+    "seconds": 30.3,
+    "mistakes": {}
+   },
+   {
+    "file": "zugferd_2p0_EN16931_Haftpflichtversicherung_Versicherungssteuer.pdf",
+    "half": "second",
+    "rules": {
+     "invoice_no": "open",
+     "date": "right",
+     "net": "open",
+     "gross": "right",
+     "supplier": "open"
+    },
+    "seconds_one": 39.1,
+    "model_alone": {
+     "invoice_no": "right",
+     "date": "right",
+     "net": "right",
+     "gross": "right",
+     "supplier": "right"
+    },
+    "checked": {
+     "invoice_no": "right",
+     "date": "right",
+     "net": "right",
+     "gross": "right",
+     "supplier": "right"
+    },
+    "second_try": {
+     "invoice_no": "right",
+     "date": "right",
+     "net": "open",
+     "gross": "open",
+     "supplier": "right"
+    },
+    "asked": 2,
+    "open_problems": [
+     "total amount: not found"
+    ],
+    "seconds": 34.0,
+    "mistakes": {
+     "net": [
+      "None",
+      "59.50"
+     ],
+     "gross": [
+      "None",
+      "59.50"
+     ]
+    }
+   },
+   {
+    "file": "zugferd_2p0_EXTENDED_Fremdwaehrung.pdf",
+    "half": "first",
+    "rules": {
+     "invoice_no": "right",
+     "date": "right",
+     "net": "open",
+     "tax": "right",
+     "gross": "wrong",
+     "supplier": "right"
+    },
+    "seconds_one": 22.5,
+    "model_alone": {
+     "invoice_no": "right",
+     "date": "right",
+     "net": "wrong",
+     "tax": "right",
+     "gross": "right",
+     "supplier": "right"
+    },
+    "checked": {
+     "invoice_no": "right",
+     "date": "right",
+     "net": "wrong",
+     "tax": "right",
+     "gross": "right",
+     "supplier": "right"
+    },
+    "second_try": {
+     "invoice_no": "right",
+     "date": "right",
+     "net": "wrong",
+     "tax": "right",
+     "gross": "right",
+     "supplier": "right"
+    },
+    "asked": 2,
+    "open_problems": [
+     "Net 850.00 plus tax 163.16 is not the total 1021.91"
+    ],
+    "seconds": 11.5,
+    "mistakes": {
+     "net": [
+      "850.00",
+      "858.75"
+     ]
+    }
+   },
+   {
+    "file": "zugferd_2p0_EXTENDED_Kostenrechnung.pdf",
+    "half": "second",
+    "rules": {
+     "invoice_no": "right",
+     "date": "right",
+     "net": "open",
+     "tax": "right",
+     "gross": "right",
+     "supplier": "open"
+    },
+    "seconds_one": 39.8,
+    "model_alone": {
+     "invoice_no": "right",
+     "date": "wrong",
+     "net": "wrong",
+     "tax": "right",
+     "gross": "right",
+     "supplier": "right"
+    },
+    "checked": {
+     "invoice_no": "right",
+     "date": "wrong",
+     "net": "wrong",
+     "tax": "right",
+     "gross": "right",
+     "supplier": "right"
+    },
+    "second_try": {
+     "invoice_no": "right",
+     "date": "wrong",
+     "net": "wrong",
+     "tax": "right",
+     "gross": "right",
+     "supplier": "right"
+    },
+    "asked": 2,
+    "open_problems": [
+     "Net 410.10 plus tax 76.67 is not the total 480.22"
+    ],
+    "seconds": 23.3,
+    "mistakes": {
+     "date": [
+      "2018-09-30",
+      "2018-10-06"
+     ],
+     "net": [
+      "410.10",
+      "403.55"
+     ]
+    }
+   },
+   {
+    "file": "zugferd_2p1_BASIC-WL_Einfach.pdf",
+    "half": "first",
+    "rules": {
+     "invoice_no": "right",
+     "date": "wrong",
+     "net": "open",
+     "tax": "right",
+     "gross": "wrong",
+     "supplier": "right"
+    },
+    "seconds_one": 36.1,
+    "model_alone": {
+     "invoice_no": "right",
+     "date": "right",
+     "net": "right",
+     "tax": "right",
+     "gross": "right",
+     "supplier": "right"
+    },
+    "checked": {
+     "invoice_no": "right",
+     "date": "right",
+     "net": "right",
+     "tax": "right",
+     "gross": "right",
+     "supplier": "right"
+    },
+    "second_try": {
+     "invoice_no": "right",
+     "date": "right",
+     "net": "right",
+     "tax": "right",
+     "gross": "right",
+     "supplier": "right"
+    },
+    "asked": 2,
+    "open_problems": [],
+    "seconds": 21.2,
+    "mistakes": {}
+   }
+  ]
+ },
+ "qwen2.5:7b": {
+  "first": {
+   "rules": {
+    "fields": 110,
+    "right": 63,
+    "wrong": 26,
+    "open": 21,
+    "by_field": {
+     "supplier": [
+      14,
+      18
+     ],
+     "invoice_no": [
+      4,
+      18
+     ],
+     "date": [
+      10,
+      17
+     ],
+     "net": [
+      8,
+      18
+     ],
+     "tax": [
+      8,
+      13
+     ],
+     "gross": [
+      11,
+      18
+     ],
+     "iban": [
+      8,
+      8
+     ]
+    }
+   },
+   "model_alone": {
+    "fields": 110,
+    "right": 105,
+    "wrong": 5,
+    "open": 0,
+    "by_field": {
+     "supplier": [
+      16,
+      18
+     ],
+     "invoice_no": [
+      18,
+      18
+     ],
+     "date": [
+      17,
+      17
+     ],
+     "net": [
+      17,
+      18
+     ],
+     "tax": [
+      13,
+      13
+     ],
+     "gross": [
+      18,
+      18
+     ],
+     "iban": [
+      6,
+      8
+     ]
+    }
+   },
+   "checked": {
+    "fields": 110,
+    "right": 105,
+    "wrong": 3,
+    "open": 2,
+    "by_field": {
+     "supplier": [
+      16,
+      18
+     ],
+     "invoice_no": [
+      18,
+      18
+     ],
+     "date": [
+      17,
+      17
+     ],
+     "net": [
+      17,
+      18
+     ],
+     "tax": [
+      13,
+      13
+     ],
+     "gross": [
+      18,
+      18
+     ],
+     "iban": [
+      6,
+      8
+     ]
+    }
+   },
+   "second_try": {
+    "fields": 110,
+    "right": 105,
+    "wrong": 3,
+    "open": 2,
+    "by_field": {
+     "supplier": [
+      16,
+      18
+     ],
+     "invoice_no": [
+      18,
+      18
+     ],
+     "date": [
+      17,
+      17
+     ],
+     "net": [
+      17,
+      18
+     ],
+     "tax": [
+      13,
+      13
+     ],
+     "gross": [
+      18,
+      18
+     ],
+     "iban": [
+      6,
+      8
+     ]
+    }
+   },
+   "invoices": 18,
+   "errors": 0,
+   "median_seconds": 52.4,
+   "wrong_without_warning": 2,
+   "asked_twice": 9,
+   "invoices_all_right": 13
+  },
+  "second": {
+   "rules": {
+    "fields": 96,
+    "right": 47,
+    "wrong": 16,
+    "open": 33,
+    "by_field": {
+     "supplier": [
+      9,
+      16
+     ],
+     "invoice_no": [
+      4,
+      16
+     ],
+     "date": [
+      11,
+      15
+     ],
+     "net": [
+      2,
+      16
+     ],
+     "tax": [
+      7,
+      13
+     ],
+     "gross": [
+      10,
+      16
+     ],
+     "iban": [
+      4,
+      4
+     ]
+    }
+   },
+   "model_alone": {
+    "fields": 96,
+    "right": 87,
+    "wrong": 9,
+    "open": 0,
+    "by_field": {
+     "supplier": [
+      14,
+      16
+     ],
+     "invoice_no": [
+      16,
+      16
+     ],
+     "date": [
+      14,
+      15
+     ],
+     "net": [
+      13,
+      16
+     ],
+     "tax": [
+      12,
+      13
+     ],
+     "gross": [
+      15,
+      16
+     ],
+     "iban": [
+      3,
+      4
+     ]
+    }
+   },
+   "checked": {
+    "fields": 96,
+    "right": 87,
+    "wrong": 8,
+    "open": 1,
+    "by_field": {
+     "supplier": [
+      14,
+      16
+     ],
+     "invoice_no": [
+      16,
+      16
+     ],
+     "date": [
+      14,
+      15
+     ],
+     "net": [
+      13,
+      16
+     ],
+     "tax": [
+      12,
+      13
+     ],
+     "gross": [
+      15,
+      16
+     ],
+     "iban": [
+      3,
+      4
+     ]
+    }
+   },
+   "second_try": {
+    "fields": 96,
+    "right": 87,
+    "wrong": 8,
+    "open": 1,
+    "by_field": {
+     "supplier": [
+      14,
+      16
+     ],
+     "invoice_no": [
+      16,
+      16
+     ],
+     "date": [
+      14,
+      15
+     ],
+     "net": [
+      13,
+      16
+     ],
+     "tax": [
+      12,
+      13
+     ],
+     "gross": [
+      14,
+      16
+     ],
+     "iban": [
+      4,
+      4
+     ]
+    }
+   },
+   "invoices": 16,
+   "errors": 0,
+   "median_seconds": 58.7,
+   "wrong_without_warning": 3,
+   "asked_twice": 6,
+   "invoices_all_right": 11
+  },
+  "rows": [
+   {
+    "file": "Avoir_FR_type381_BASIC.pdf",
+    "half": "second",
+    "rules": {
+     "invoice_no": "wrong",
+     "date": "right",
+     "net": "wrong",
+     "tax": "open",
+     "gross": "wrong",
+     "supplier": "right"
+    },
+    "seconds_one": 42.9,
+    "model_alone": {
+     "invoice_no": "right",
+     "date": "right",
+     "net": "wrong",
+     "tax": "wrong",
+     "gross": "wrong",
+     "supplier": "right"
+    },
+    "checked": {
+     "invoice_no": "right",
+     "date": "right",
+     "net": "wrong",
+     "tax": "wrong",
+     "gross": "wrong",
+     "supplier": "right"
+    },
+    "second_try": {
+     "invoice_no": "right",
+     "date": "right",
+     "net": "wrong",
+     "tax": "wrong",
+     "gross": "wrong",
+     "supplier": "right"
+    },
+    "asked": 1,
+    "open_problems": [],
+    "seconds": 42.9,
+    "mistakes": {
+     "net": [
+      "-218.48",
+      "218.48"
+     ],
+     "tax": [
+      "-14.99",
+      "14.99"
+     ],
+     "gross": [
+      "-233.47",
+      "233.47"
+     ]
+    }
+   },
+   {
+    "file": "EN16931_1_Teilrechnung.pdf",
+    "half": "second",
+    "rules": {
+     "invoice_no": "open",
+     "date": "wrong",
+     "net": "open",
+     "tax": "wrong",
+     "gross": "wrong",
+     "supplier": "right"
+    },
+    "seconds_one": 61.1,
+    "model_alone": {
+     "invoice_no": "right",
+     "date": "right",
+     "net": "right",
+     "tax": "right",
+     "gross": "right",
+     "supplier": "right"
+    },
+    "checked": {
+     "invoice_no": "right",
+     "date": "right",
+     "net": "right",
+     "tax": "right",
+     "gross": "right",
+     "supplier": "right"
+    },
+    "second_try": {
+     "invoice_no": "right",
+     "date": "right",
+     "net": "right",
+     "tax": "right",
+     "gross": "right",
+     "supplier": "right"
+    },
+    "asked": 1,
+    "open_problems": [],
+    "seconds": 61.1,
+    "mistakes": {}
+   },
+   {
+    "file": "EN16931_2_Teilrechnung.pdf",
+    "half": "first",
+    "rules": {
+     "invoice_no": "open",
+     "date": "wrong",
+     "net": "open",
+     "tax": "right",
+     "gross": "right",
+     "supplier": "right"
+    },
+    "seconds_one": 48.6,
+    "model_alone": {
+     "invoice_no": "right",
+     "date": "right",
+     "net": "right",
+     "tax": "right",
+     "gross": "right",
+     "supplier": "right"
+    },
+    "checked": {
+     "invoice_no": "right",
+     "date": "right",
+     "net": "right",
+     "tax": "right",
+     "gross": "right",
+     "supplier": "right"
+    },
+    "second_try": {
+     "invoice_no": "right",
+     "date": "right",
+     "net": "right",
+     "tax": "right",
+     "gross": "right",
+     "supplier": "right"
+    },
+    "asked": 1,
+    "open_problems": [],
+    "seconds": 48.6,
+    "mistakes": {}
+   },
+   {
+    "file": "EN16931_AbweichenderZahlungsempf.pdf",
+    "half": "first",
+    "rules": {
+     "invoice_no": "open",
+     "date": "right",
+     "net": "open",
+     "tax": "right",
+     "gross": "right",
+     "supplier": "right"
+    },
+    "seconds_one": 127.2,
+    "model_alone": {
+     "invoice_no": "right",
+     "date": "right",
+     "net": "right",
+     "tax": "right",
+     "gross": "right",
+     "supplier": "right"
+    },
+    "checked": {
+     "invoice_no": "right",
+     "date": "right",
+     "net": "right",
+     "tax": "right",
+     "gross": "right",
+     "supplier": "right"
+    },
+    "second_try": {
+     "invoice_no": "right",
+     "date": "right",
+     "net": "right",
+     "tax": "right",
+     "gross": "right",
+     "supplier": "right"
+    },
+    "asked": 2,
+    "open_problems": [],
+    "seconds": 59.0,
+    "mistakes": {}
+   },
+   {
+    "file": "EN16931_Betriebskostenabrechnung.pdf",
+    "half": "second",
+    "rules": {
+     "invoice_no": "wrong",
+     "date": "right",
+     "net": "open",
+     "tax": "right",
+     "gross": "wrong",
+     "supplier": "right"
+    },
+    "seconds_one": 54.8,
+    "model_alone": {
+     "invoice_no": "right",
+     "date": "right",
+     "net": "right",
+     "tax": "right",
+     "gross": "right",
+     "supplier": "right"
+    },
+    "checked": {
+     "invoice_no": "right",
+     "date": "right",
+     "net": "right",
+     "tax": "right",
+     "gross": "right",
+     "supplier": "right"
+    },
+    "second_try": {
+     "invoice_no": "right",
+     "date": "right",
+     "net": "right",
+     "tax": "right",
+     "gross": "right",
+     "supplier": "right"
+    },
+    "asked": 1,
+    "open_problems": [],
+    "seconds": 54.8,
+    "mistakes": {}
+   },
+   {
+    "file": "EN16931_Elektron.pdf",
+    "half": "second",
+    "rules": {
+     "invoice_no": "right",
+     "date": "wrong",
+     "net": "open",
+     "tax": "right",
+     "gross": "right",
+     "iban": "right",
+     "supplier": "right"
+    },
+    "seconds_one": 43.6,
+    "model_alone": {
+     "invoice_no": "right",
+     "date": "wrong",
+     "net": "right",
+     "tax": "right",
+     "gross": "right",
+     "iban": "right",
+     "supplier": "right"
+    },
+    "checked": {
+     "invoice_no": "right",
+     "date": "wrong",
+     "net": "right",
+     "tax": "right",
+     "gross": "right",
+     "iban": "right",
+     "supplier": "right"
+    },
+    "second_try": {
+     "invoice_no": "right",
+     "date": "wrong",
+     "net": "right",
+     "tax": "right",
+     "gross": "right",
+     "iban": "right",
+     "supplier": "right"
+    },
+    "asked": 1,
+    "open_problems": [],
+    "seconds": 43.6,
+    "mistakes": {
+     "date": [
+      "2018-03-06",
+      "2018-04-25"
+     ]
+    }
+   },
+   {
+    "file": "EN16931_ElektronischeAdresse.pdf",
+    "half": "second",
+    "rules": {
+     "invoice_no": "open",
+     "date": "wrong",
+     "net": "open",
+     "tax": "right",
+     "gross": "right",
+     "supplier": "open"
+    },
+    "seconds_one": 58.7,
+    "model_alone": {
+     "invoice_no": "right",
+     "date": "right",
+     "net": "right",
+     "tax": "right",
+     "gross": "right",
+     "supplier": "right"
+    },
+    "checked": {
+     "invoice_no": "right",
+     "date": "right",
+     "net": "right",
+     "tax": "right",
+     "gross": "right",
+     "supplier": "right"
+    },
+    "second_try": {
+     "invoice_no": "right",
+     "date": "right",
+     "net": "right",
+     "tax": "right",
+     "gross": "right",
+     "supplier": "right"
+    },
+    "asked": 1,
+    "open_problems": [],
+    "seconds": 58.7,
+    "mistakes": {}
+   },
+   {
+    "file": "EN16931_Haftpflichtversicherung_Versicherungssteuer.pdf",
+    "half": "second",
+    "rules": {
+     "invoice_no": "open",
+     "date": "right",
+     "net": "open",
+     "gross": "right",
+     "supplier": "open"
+    },
+    "seconds_one": 112.2,
+    "model_alone": {
+     "invoice_no": "right",
+     "date": "right",
+     "net": "right",
+     "gross": "right",
+     "supplier": "right"
+    },
+    "checked": {
+     "invoice_no": "right",
+     "date": "right",
+     "net": "right",
+     "gross": "right",
+     "supplier": "right"
+    },
+    "second_try": {
+     "invoice_no": "right",
+     "date": "right",
+     "net": "right",
+     "gross": "right",
+     "supplier": "right"
+    },
+    "asked": 2,
+    "open_problems": [],
+    "seconds": 62.4,
+    "mistakes": {}
+   },
+   {
+    "file": "EN16931_Innergemeinschaftliche_Lieferungen.pdf",
+    "half": "first",
+    "rules": {
+     "invoice_no": "open",
+     "date": "right",
+     "net": "open",
+     "gross": "right",
+     "supplier": "right"
+    },
+    "seconds_one": 56.9,
+    "model_alone": {
+     "invoice_no": "right",
+     "date": "right",
+     "net": "right",
+     "gross": "right",
+     "supplier": "right"
+    },
+    "checked": {
+     "invoice_no": "right",
+     "date": "right",
+     "net": "right",
+     "gross": "right",
+     "supplier": "right"
+    },
+    "second_try": {
+     "invoice_no": "right",
+     "date": "right",
+     "net": "right",
+     "gross": "right",
+     "supplier": "right"
+    },
+    "asked": 2,
+    "open_problems": [],
+    "seconds": 52.4,
+    "mistakes": {}
+   },
+   {
+    "file": "EN16931_Kraftfahrversicherung_Bruttopreise.pdf",
+    "half": "first",
+    "rules": {
+     "invoice_no": "open",
+     "date": "wrong",
+     "net": "open",
+     "gross": "wrong",
+     "supplier": "open"
+    },
+    "seconds_one": 50.3,
+    "model_alone": {
+     "invoice_no": "right",
+     "date": "right",
+     "net": "right",
+     "gross": "right",
+     "supplier": "right"
+    },
+    "checked": {
+     "invoice_no": "right",
+     "date": "right",
+     "net": "right",
+     "gross": "right",
+     "supplier": "right"
+    },
+    "second_try": {
+     "invoice_no": "right",
+     "date": "right",
+     "net": "right",
+     "gross": "right",
+     "supplier": "right"
+    },
+    "asked": 2,
+    "open_problems": [],
+    "seconds": 35.3,
+    "mistakes": {}
+   },
+   {
+    "file": "EN16931_OEPNV.pdf",
+    "half": "second",
+    "rules": {
+     "invoice_no": "open",
+     "date": "right",
+     "net": "open",
+     "tax": "right",
+     "gross": "right",
+     "supplier": "right"
+    },
+    "seconds_one": 43.9,
+    "model_alone": {
+     "invoice_no": "right",
+     "date": "right",
+     "net": "right",
+     "tax": "right",
+     "gross": "right",
+     "supplier": "right"
+    },
+    "checked": {
+     "invoice_no": "right",
+     "date": "right",
+     "net": "right",
+     "tax": "right",
+     "gross": "right",
+     "supplier": "right"
+    },
+    "second_try": {
+     "invoice_no": "right",
+     "date": "right",
+     "net": "right",
+     "tax": "right",
+     "gross": "right",
+     "supplier": "right"
+    },
+    "asked": 2,
+    "open_problems": [],
+    "seconds": 37.4,
+    "mistakes": {}
+   },
+   {
+    "file": "EN16931_Physiotherapeut.pdf",
+    "half": "second",
+    "rules": {
+     "invoice_no": "open",
+     "date": "right",
+     "net": "open",
+     "gross": "right",
+     "iban": "right",
+     "supplier": "open"
+    },
+    "seconds_one": 102.1,
+    "model_alone": {
+     "invoice_no": "right",
+     "date": "right",
+     "net": "right",
+     "gross": "right",
+     "iban": "right",
+     "supplier": "right"
+    },
+    "checked": {
+     "invoice_no": "right",
+     "date": "right",
+     "net": "right",
+     "gross": "right",
+     "iban": "right",
+     "supplier": "right"
+    },
+    "second_try": {
+     "invoice_no": "right",
+     "date": "right",
+     "net": "right",
+     "gross": "right",
+     "iban": "right",
+     "supplier": "right"
+    },
+    "asked": 1,
+    "open_problems": [],
+    "seconds": 102.1,
+    "mistakes": {}
+   },
+   {
+    "file": "EN16931_Rabatte.pdf",
+    "half": "second",
+    "rules": {
+     "invoice_no": "open",
+     "date": "wrong",
+     "net": "open",
+     "tax": "wrong",
+     "gross": "wrong",
+     "supplier": "right"
+    },
+    "seconds_one": 62.0,
+    "model_alone": {
+     "invoice_no": "right",
+     "date": "right",
+     "net": "right",
+     "tax": "right",
+     "gross": "right",
+     "supplier": "right"
+    },
+    "checked": {
+     "invoice_no": "right",
+     "date": "right",
+     "net": "right",
+     "tax": "right",
+     "gross": "right",
+     "supplier": "right"
+    },
+    "second_try": {
+     "invoice_no": "right",
+     "date": "right",
+     "net": "right",
+     "tax": "right",
+     "gross": "right",
+     "supplier": "right"
+    },
+    "asked": 1,
+    "open_problems": [],
+    "seconds": 62.0,
+    "mistakes": {}
+   },
+   {
+    "file": "EN16931_Rechnungskorrektur.pdf",
+    "half": "first",
+    "rules": {
+     "invoice_no": "open",
+     "date": "wrong",
+     "net": "open",
+     "tax": "wrong",
+     "gross": "right",
+     "supplier": "open"
+    },
+    "seconds_one": 53.9,
+    "model_alone": {
+     "invoice_no": "right",
+     "date": "right",
+     "net": "right",
+     "tax": "right",
+     "gross": "right",
+     "supplier": "right"
+    },
+    "checked": {
+     "invoice_no": "right",
+     "date": "right",
+     "net": "right",
+     "tax": "right",
+     "gross": "right",
+     "supplier": "right"
+    },
+    "second_try": {
+     "invoice_no": "right",
+     "date": "right",
+     "net": "right",
+     "tax": "right",
+     "gross": "right",
+     "supplier": "right"
+    },
+    "asked": 1,
+    "open_problems": [],
+    "seconds": 53.9,
+    "mistakes": {}
+   },
+   {
+    "file": "EN16931_Reisekostenabrechnung.pdf",
+    "half": "first",
+    "rules": {
+     "invoice_no": "open",
+     "date": "right",
+     "net": "open",
+     "tax": "right",
+     "gross": "right",
+     "supplier": "right"
+    },
+    "seconds_one": 45.7,
+    "model_alone": {
+     "invoice_no": "right",
+     "date": "right",
+     "net": "right",
+     "tax": "right",
+     "gross": "right",
+     "supplier": "right"
+    },
+    "checked": {
+     "invoice_no": "right",
+     "date": "right",
+     "net": "right",
+     "tax": "right",
+     "gross": "right",
+     "supplier": "right"
+    },
+    "second_try": {
+     "invoice_no": "right",
+     "date": "right",
+     "net": "right",
+     "tax": "right",
+     "gross": "right",
+     "supplier": "right"
+    },
+    "asked": 1,
+    "open_problems": [],
+    "seconds": 45.7,
+    "mistakes": {}
+   },
+   {
+    "file": "EN16931_Sachversicherung_berechneter_Steuersatz.pdf",
+    "half": "first",
+    "rules": {
+     "invoice_no": "open",
+     "date": "wrong",
+     "net": "open",
+     "gross": "right",
+     "supplier": "open"
+    },
+    "seconds_one": 126.2,
+    "model_alone": {
+     "invoice_no": "right",
+     "date": "right",
+     "net": "right",
+     "gross": "right",
+     "supplier": "right"
+    },
+    "checked": {
+     "invoice_no": "right",
+     "date": "right",
+     "net": "right",
+     "gross": "right",
+     "supplier": "right"
+    },
+    "second_try": {
+     "invoice_no": "right",
+     "date": "right",
+     "net": "right",
+     "gross": "right",
+     "supplier": "right"
+    },
+    "asked": 2,
+    "open_problems": [],
+    "seconds": 63.9,
+    "mistakes": {}
+   },
+   {
+    "file": "Facture_DOM_BASICWL.pdf",
+    "half": "first",
+    "rules": {
+     "invoice_no": "right",
+     "date": "right",
+     "net": "right",
+     "gross": "right",
+     "iban": "right",
+     "supplier": "right"
+    },
+    "seconds_one": 39.9,
+    "model_alone": {
+     "invoice_no": "right",
+     "date": "right",
+     "net": "right",
+     "gross": "right",
+     "iban": "wrong",
+     "supplier": "right"
+    },
+    "checked": {
+     "invoice_no": "right",
+     "date": "right",
+     "net": "right",
+     "gross": "right",
+     "iban": "open",
+     "supplier": "right"
+    },
+    "second_try": {
+     "invoice_no": "right",
+     "date": "right",
+     "net": "right",
+     "gross": "right",
+     "iban": "open",
+     "supplier": "right"
+    },
+    "asked": 2,
+    "open_problems": [],
+    "seconds": 35.8,
+    "mistakes": {
+     "iban": [
+      "None",
+      "FR2012421242124212421242124"
+     ]
+    }
+   },
+   {
+    "file": "Facture_FR_BASICWL.pdf",
+    "half": "second",
+    "rules": {
+     "invoice_no": "right",
+     "date": "right",
+     "net": "right",
+     "tax": "open",
+     "gross": "right",
+     "iban": "right",
+     "supplier": "right"
+    },
+    "seconds_one": 42.6,
+    "model_alone": {
+     "invoice_no": "right",
+     "date": "right",
+     "net": "right",
+     "tax": "right",
+     "gross": "right",
+     "iban": "wrong",
+     "supplier": "right"
+    },
+    "checked": {
+     "invoice_no": "right",
+     "date": "right",
+     "net": "right",
+     "tax": "right",
+     "gross": "right",
+     "iban": "open",
+     "supplier": "right"
+    },
+    "second_try": {
+     "invoice_no": "right",
+     "date": "right",
+     "net": "right",
+     "tax": "right",
+     "gross": "right",
+     "iban": "right",
+     "supplier": "right"
+    },
+    "asked": 2,
+    "open_problems": [],
+    "seconds": 42.5,
+    "mistakes": {}
+   },
+   {
+    "file": "Facture_UE_BASICWL.pdf",
+    "half": "first",
+    "rules": {
+     "invoice_no": "right",
+     "net": "right",
+     "gross": "wrong",
+     "iban": "right",
+     "supplier": "right"
+    },
+    "seconds_one": 91.2,
+    "model_alone": {
+     "invoice_no": "right",
+     "net": "right",
+     "gross": "right",
+     "iban": "wrong",
+     "supplier": "right"
+    },
+    "checked": {
+     "invoice_no": "right",
+     "net": "right",
+     "gross": "right",
+     "iban": "open",
+     "supplier": "right"
+    },
+    "second_try": {
+     "invoice_no": "right",
+     "net": "right",
+     "gross": "right",
+     "iban": "open",
+     "supplier": "right"
+    },
+    "asked": 2,
+    "open_problems": [],
+    "seconds": 66.0,
+    "mistakes": {
+     "iban": [
+      "None",
+      "FR2012421242124212421242124"
+     ]
+    }
+   },
+   {
+    "file": "MustangGnuaccountingBeispielRE-20140703_502.pdf",
+    "half": "first",
+    "rules": {
+     "invoice_no": "wrong",
+     "date": "right",
+     "net": "right",
+     "tax": "wrong",
+     "gross": "right",
+     "iban": "right",
+     "supplier": "right"
+    },
+    "seconds_one": 27.9,
+    "model_alone": {
+     "invoice_no": "right",
+     "date": "right",
+     "net": "right",
+     "tax": "right",
+     "gross": "right",
+     "iban": "right",
+     "supplier": "wrong"
+    },
+    "checked": {
+     "invoice_no": "right",
+     "date": "right",
+     "net": "right",
+     "tax": "right",
+     "gross": "right",
+     "iban": "right",
+     "supplier": "wrong"
+    },
+    "second_try": {
+     "invoice_no": "right",
+     "date": "right",
+     "net": "right",
+     "tax": "right",
+     "gross": "right",
+     "iban": "right",
+     "supplier": "wrong"
+    },
+    "asked": 1,
+    "open_problems": [],
+    "seconds": 27.9,
+    "mistakes": {
+     "supplier": [
+      "Spielkreis",
+      "Bei Spiel GmbH"
+     ]
+    }
+   },
+   {
+    "file": "MustangGnuaccountingBeispielRE-20151008_504.pdf",
+    "half": "second",
+    "rules": {
+     "invoice_no": "open",
+     "net": "right",
+     "tax": "right",
+     "gross": "right",
+     "iban": "right",
+     "supplier": "right"
+    },
+    "seconds_one": 30.6,
+    "model_alone": {
+     "invoice_no": "right",
+     "net": "right",
+     "tax": "right",
+     "gross": "right",
+     "iban": "right",
+     "supplier": "wrong"
+    },
+    "checked": {
+     "invoice_no": "right",
+     "net": "right",
+     "tax": "right",
+     "gross": "right",
+     "iban": "right",
+     "supplier": "wrong"
+    },
+    "second_try": {
+     "invoice_no": "right",
+     "net": "right",
+     "tax": "right",
+     "gross": "right",
+     "iban": "right",
+     "supplier": "wrong"
+    },
+    "asked": 1,
+    "open_problems": [],
+    "seconds": 30.6,
+    "mistakes": {
+     "supplier": [
+      "Spielkreis",
+      "Bei Spiel GmbH"
+     ]
+    }
+   },
+   {
+    "file": "MustangGnuaccountingBeispielRE-20170509_505.pdf",
+    "half": "first",
+    "rules": {
+     "invoice_no": "wrong",
+     "date": "wrong",
+     "net": "right",
+     "tax": "right",
+     "gross": "right",
+     "iban": "right",
+     "supplier": "right"
+    },
+    "seconds_one": 67.0,
+    "model_alone": {
+     "invoice_no": "right",
+     "date": "right",
+     "net": "right",
+     "tax": "right",
+     "gross": "right",
+     "iban": "right",
+     "supplier": "wrong"
+    },
+    "checked": {
+     "invoice_no": "right",
+     "date": "right",
+     "net": "right",
+     "tax": "right",
+     "gross": "right",
+     "iban": "right",
+     "supplier": "wrong"
+    },
+    "second_try": {
+     "invoice_no": "right",
+     "date": "right",
+     "net": "right",
+     "tax": "right",
+     "gross": "right",
+     "iban": "right",
+     "supplier": "wrong"
+    },
+    "asked": 1,
+    "open_problems": [],
+    "seconds": 67.0,
+    "mistakes": {
+     "supplier": [
+      "Spielkreis",
+      "Bei Spiel GmbH"
+     ]
+    }
+   },
+   {
+    "file": "MustangGnuaccountingBeispielRE-20190610_507.pdf",
+    "half": "first",
+    "rules": {
+     "invoice_no": "wrong",
+     "date": "right",
+     "net": "right",
+     "tax": "right",
+     "gross": "wrong",
+     "iban": "right",
+     "supplier": "right"
+    },
+    "seconds_one": 42.9,
+    "model_alone": {
+     "invoice_no": "right",
+     "date": "right",
+     "net": "right",
+     "tax": "right",
+     "gross": "right",
+     "iban": "right",
+     "supplier": "right"
+    },
+    "checked": {
+     "invoice_no": "right",
+     "date": "right",
+     "net": "right",
+     "tax": "right",
+     "gross": "right",
+     "iban": "right",
+     "supplier": "right"
+    },
+    "second_try": {
+     "invoice_no": "right",
+     "date": "right",
+     "net": "right",
+     "tax": "right",
+     "gross": "right",
+     "iban": "right",
+     "supplier": "right"
+    },
+    "asked": 1,
+    "open_problems": [],
+    "seconds": 42.9,
+    "mistakes": {}
+   },
+   {
+    "file": "MustangGnuaccountingBeispielRE-20201121_508.pdf",
+    "half": "first",
+    "rules": {
+     "invoice_no": "wrong",
+     "date": "wrong",
+     "net": "right",
+     "tax": "right",
+     "gross": "wrong",
+     "iban": "right",
+     "supplier": "right"
+    },
+    "seconds_one": 29.9,
+    "model_alone": {
+     "invoice_no": "right",
+     "date": "right",
+     "net": "right",
+     "tax": "right",
+     "gross": "right",
+     "iban": "right",
+     "supplier": "right"
+    },
+    "checked": {
+     "invoice_no": "right",
+     "date": "right",
+     "net": "right",
+     "tax": "right",
+     "gross": "right",
+     "iban": "right",
+     "supplier": "right"
+    },
+    "second_try": {
+     "invoice_no": "right",
+     "date": "right",
+     "net": "right",
+     "tax": "right",
+     "gross": "right",
+     "iban": "right",
+     "supplier": "right"
+    },
+    "asked": 1,
+    "open_problems": [],
+    "seconds": 29.9,
+    "mistakes": {}
+   },
+   {
+    "file": "ZUGFeRD_1p0_BASIC_Einfach.pdf",
+    "half": "first",
+    "rules": {
+     "invoice_no": "wrong",
+     "date": "right",
+     "net": "right",
+     "tax": "wrong",
+     "gross": "right",
+     "iban": "right",
+     "supplier": "right"
+    },
+    "seconds_one": 32.1,
+    "model_alone": {
+     "invoice_no": "right",
+     "date": "right",
+     "net": "right",
+     "tax": "right",
+     "gross": "right",
+     "iban": "right",
+     "supplier": "right"
+    },
+    "checked": {
+     "invoice_no": "right",
+     "date": "right",
+     "net": "right",
+     "tax": "right",
+     "gross": "right",
+     "iban": "right",
+     "supplier": "right"
+    },
+    "second_try": {
+     "invoice_no": "right",
+     "date": "right",
+     "net": "right",
+     "tax": "right",
+     "gross": "right",
+     "iban": "right",
+     "supplier": "right"
+    },
+    "asked": 1,
+    "open_problems": [],
+    "seconds": 32.1,
+    "mistakes": {}
+   },
+   {
+    "file": "ZUGFeRD_1p0_BASIC_Rechnungskorrektur.pdf",
+    "half": "second",
+    "rules": {
+     "invoice_no": "open",
+     "date": "right",
+     "net": "open",
+     "tax": "wrong",
+     "gross": "wrong",
+     "supplier": "open"
+    },
+    "seconds_one": 58.5,
+    "model_alone": {
+     "invoice_no": "right",
+     "date": "right",
+     "net": "wrong",
+     "tax": "right",
+     "gross": "right",
+     "supplier": "right"
+    },
+    "checked": {
+     "invoice_no": "right",
+     "date": "right",
+     "net": "wrong",
+     "tax": "right",
+     "gross": "right",
+     "supplier": "right"
+    },
+    "second_try": {
+     "invoice_no": "right",
+     "date": "right",
+     "net": "wrong",
+     "tax": "right",
+     "gross": "right",
+     "supplier": "right"
+    },
+    "asked": 2,
+    "open_problems": [
+     "Net -7.90 plus tax -1.12 is not the total -8.79"
+    ],
+    "seconds": 35.7,
+    "mistakes": {
+     "net": [
+      "-7.90",
+      "-7.67"
+     ]
+    }
+   },
+   {
+    "file": "ZUGFeRD_1p0_COMFORT_Rabatte.pdf",
+    "half": "first",
+    "rules": {
+     "invoice_no": "wrong",
+     "date": "right",
+     "net": "right",
+     "tax": "wrong",
+     "gross": "right",
+     "iban": "right",
+     "supplier": "right"
+    },
+    "seconds_one": 113.3,
+    "model_alone": {
+     "invoice_no": "right",
+     "date": "right",
+     "net": "right",
+     "tax": "right",
+     "gross": "right",
+     "iban": "right",
+     "supplier": "right"
+    },
+    "checked": {
+     "invoice_no": "right",
+     "date": "right",
+     "net": "right",
+     "tax": "right",
+     "gross": "right",
+     "iban": "right",
+     "supplier": "right"
+    },
+    "second_try": {
+     "invoice_no": "right",
+     "date": "right",
+     "net": "right",
+     "tax": "right",
+     "gross": "right",
+     "iban": "right",
+     "supplier": "right"
+    },
+    "asked": 1,
+    "open_problems": [],
+    "seconds": 113.3,
+    "mistakes": {}
+   },
+   {
+    "file": "ZUGFeRD_1p0_EXTENDED_Kostenrechnung.pdf",
+    "half": "second",
+    "rules": {
+     "invoice_no": "open",
+     "date": "right",
+     "net": "open",
+     "tax": "open",
+     "gross": "wrong",
+     "supplier": "open"
+    },
+    "seconds_one": 89.5,
+    "model_alone": {
+     "invoice_no": "right",
+     "date": "right",
+     "net": "wrong",
+     "tax": "right",
+     "gross": "right",
+     "supplier": "wrong"
+    },
+    "checked": {
+     "invoice_no": "right",
+     "date": "right",
+     "net": "wrong",
+     "tax": "right",
+     "gross": "right",
+     "supplier": "wrong"
+    },
+    "second_try": {
+     "invoice_no": "right",
+     "date": "right",
+     "net": "wrong",
+     "tax": "right",
+     "gross": "open",
+     "supplier": "wrong"
+    },
+    "asked": 2,
+    "open_problems": [
+     "total amount: not found"
+    ],
+    "seconds": 71.9,
+    "mistakes": {
+     "net": [
+      "1062.60",
+      "1056.05"
+     ],
+     "gross": [
+      "None",
+      "1256.70"
+     ],
+     "supplier": [
+      "KOSTENLIEFERANT GMBH",
+      "MUSTERLIEFERANT GMBH"
+     ]
+    }
+   },
+   {
+    "file": "additional-data-sample-1.pdf",
+    "half": "first",
+    "rules": {
+     "invoice_no": "wrong",
+     "date": "right",
+     "net": "open",
+     "tax": "wrong",
+     "gross": "wrong",
+     "supplier": "open"
+    },
+    "seconds_one": 91.5,
+    "model_alone": {
+     "invoice_no": "right",
+     "date": "right",
+     "net": "wrong",
+     "tax": "right",
+     "gross": "right",
+     "supplier": "right"
+    },
+    "checked": {
+     "invoice_no": "right",
+     "date": "right",
+     "net": "wrong",
+     "tax": "right",
+     "gross": "right",
+     "supplier": "right"
+    },
+    "second_try": {
+     "invoice_no": "right",
+     "date": "right",
+     "net": "wrong",
+     "tax": "right",
+     "gross": "right",
+     "supplier": "right"
+    },
+    "asked": 2,
+    "open_problems": [
+     "Net 457.20 plus tax 70.00 is not the total 518.99"
+    ],
+    "seconds": 68.2,
+    "mistakes": {
+     "net": [
+      "457.20",
+      "448.99"
+     ]
+    }
+   },
+   {
+    "file": "zugferd_2p0_BASIC_Taxifahrt.pdf",
+    "half": "second",
+    "rules": {
+     "invoice_no": "right",
+     "date": "right",
+     "net": "open",
+     "tax": "right",
+     "gross": "right",
+     "supplier": "right"
+    },
+    "seconds_one": 35.2,
+    "model_alone": {
+     "invoice_no": "right",
+     "date": "right",
+     "net": "right",
+     "tax": "right",
+     "gross": "right",
+     "supplier": "right"
+    },
+    "checked": {
+     "invoice_no": "right",
+     "date": "right",
+     "net": "right",
+     "tax": "right",
+     "gross": "right",
+     "supplier": "right"
+    },
+    "second_try": {
+     "invoice_no": "right",
+     "date": "right",
+     "net": "right",
+     "tax": "right",
+     "gross": "right",
+     "supplier": "right"
+    },
+    "asked": 1,
+    "open_problems": [],
+    "seconds": 35.2,
+    "mistakes": {}
+   },
+   {
+    "file": "zugferd_2p0_EN16931_Haftpflichtversicherung_Versicherungssteuer.pdf",
+    "half": "second",
+    "rules": {
+     "invoice_no": "open",
+     "date": "right",
+     "net": "open",
+     "gross": "right",
+     "supplier": "open"
+    },
+    "seconds_one": 105.2,
+    "model_alone": {
+     "invoice_no": "right",
+     "date": "right",
+     "net": "right",
+     "gross": "right",
+     "supplier": "right"
+    },
+    "checked": {
+     "invoice_no": "right",
+     "date": "right",
+     "net": "right",
+     "gross": "right",
+     "supplier": "right"
+    },
+    "second_try": {
+     "invoice_no": "right",
+     "date": "right",
+     "net": "right",
+     "gross": "right",
+     "supplier": "right"
+    },
+    "asked": 2,
+    "open_problems": [],
+    "seconds": 62.3,
+    "mistakes": {}
+   },
+   {
+    "file": "zugferd_2p0_EXTENDED_Fremdwaehrung.pdf",
+    "half": "first",
+    "rules": {
+     "invoice_no": "right",
+     "date": "right",
+     "net": "open",
+     "tax": "right",
+     "gross": "wrong",
+     "supplier": "right"
+    },
+    "seconds_one": 71.1,
+    "model_alone": {
+     "invoice_no": "right",
+     "date": "right",
+     "net": "right",
+     "tax": "right",
+     "gross": "right",
+     "supplier": "right"
+    },
+    "checked": {
+     "invoice_no": "right",
+     "date": "right",
+     "net": "right",
+     "tax": "right",
+     "gross": "right",
+     "supplier": "right"
+    },
+    "second_try": {
+     "invoice_no": "right",
+     "date": "right",
+     "net": "right",
+     "tax": "right",
+     "gross": "right",
+     "supplier": "right"
+    },
+    "asked": 2,
+    "open_problems": [],
+    "seconds": 60.6,
+    "mistakes": {}
+   },
+   {
+    "file": "zugferd_2p0_EXTENDED_Kostenrechnung.pdf",
+    "half": "second",
+    "rules": {
+     "invoice_no": "right",
+     "date": "right",
+     "net": "open",
+     "tax": "right",
+     "gross": "right",
+     "supplier": "open"
+    },
+    "seconds_one": 61.5,
+    "model_alone": {
+     "invoice_no": "right",
+     "date": "right",
+     "net": "right",
+     "tax": "right",
+     "gross": "right",
+     "supplier": "right"
+    },
+    "checked": {
+     "invoice_no": "right",
+     "date": "right",
+     "net": "right",
+     "tax": "right",
+     "gross": "right",
+     "supplier": "right"
+    },
+    "second_try": {
+     "invoice_no": "right",
+     "date": "right",
+     "net": "right",
+     "tax": "right",
+     "gross": "right",
+     "supplier": "right"
+    },
+    "asked": 1,
+    "open_problems": [],
+    "seconds": 61.5,
+    "mistakes": {}
+   },
+   {
+    "file": "zugferd_2p1_BASIC-WL_Einfach.pdf",
+    "half": "first",
+    "rules": {
+     "invoice_no": "right",
+     "date": "wrong",
+     "net": "open",
+     "tax": "right",
+     "gross": "wrong",
+     "supplier": "right"
+    },
+    "seconds_one": 42.2,
+    "model_alone": {
+     "invoice_no": "right",
+     "date": "right",
+     "net": "right",
+     "tax": "right",
+     "gross": "right",
+     "supplier": "right"
+    },
+    "checked": {
+     "invoice_no": "right",
+     "date": "right",
+     "net": "right",
+     "tax": "right",
+     "gross": "right",
+     "supplier": "right"
+    },
+    "second_try": {
+     "invoice_no": "right",
+     "date": "right",
+     "net": "right",
+     "tax": "right",
+     "gross": "right",
+     "supplier": "right"
+    },
+    "asked": 2,
+    "open_problems": [],
+    "seconds": 35.6,
+    "mistakes": {}
+   }
+  ]
+ }
+}
